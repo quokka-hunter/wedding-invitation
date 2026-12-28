@@ -4,7 +4,7 @@
   const url = document.querySelector('[property="og:url"]').content;
   const sheet = $('sheet'), viewer = $('viewer'), body = $('sheet-body');
   const sides = [['groom', '신랑'], ['bride', '신부']];
-  const preview = window !== window.parent && location.search === '?preview';
+  const preview = window !== window.parent && new URLSearchParams(location.search).has('preview');
   const pad = n => String(n).padStart(2, '0');
   const ONE_DAY = 86400000;
   let data, photos, current, eventDay, toastTimer;
@@ -174,16 +174,19 @@
       let start, suppress = false;
       node.addEventListener('pointerdown', e => {
         suppress = false;
-        if (!e.isPrimary) { start = null; return; }
+        if (!e.isPrimary) { start = null; suppress = true; return; }
         start = {x:e.clientX, y:e.clientY};
         node.setPointerCapture(e.pointerId);
       });
-      node.addEventListener('pointercancel', () => { start = null; });
+      node.addEventListener('pointermove', e => {
+        if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) suppress = true;
+      });
+      node.addEventListener('pointercancel', () => { start = null; suppress = true; });
       node.addEventListener('pointerup', e => {
         if (!start) return;
         const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        if (Math.hypot(dx, dy) > 10) suppress = true;
         if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-          suppress = true;
           slideTo(current + (dx > 0 ? -1 : 1));
         }
         start = null;
@@ -215,8 +218,8 @@
     info.append(el('small', phone));
     row.append(info);
     const digits = phone.replace(/[^\d+]/g, '');
-    if (!/^\+?\d{7,15}$/.test(digits) || /00000000$/.test(digits)) {
-      row.append(el('small', '예시 번호'));
+    if (!/^\+?\d{7,15}$/.test(digits) || digits === '01000000000') {
+      row.append(el('small', digits === '01000000000' ? '예시 번호' : '번호 확인 필요'));
     } else {
       for (const [protocol, label, symbol] of [['tel','전화','call'],['sms','문자','chat']]) {
         const a = el('a', label, 'action');
@@ -297,7 +300,7 @@
   $('copy-url').onclick = () => copy(url, '청첩장 주소');
   $('show-qr').onclick = () => {
     const image = el('img');
-    image.src = 'assets/invitation-qr.png';
+    image.src = 'assets/invitation-qr.png?v=2';
     image.alt = '청첩장 주소 QR 코드';
     const download = el('a', 'QR 코드 저장', 'action');
     download.href = image.src;

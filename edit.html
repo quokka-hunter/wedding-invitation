@@ -7,10 +7,10 @@
   <meta name="referrer" content="no-referrer">
   <title>청첩장 편집</title>
   <link rel="icon" href="assets/bloom.svg">
-  <link rel="stylesheet" href="assets/editor.css">
+  <link rel="stylesheet" href="assets/editor.css?v=2">
   <script defer src="invitation.js"></script>
   <script defer src="assets/zip.js"></script>
-  <script defer src="assets/editor.js"></script>
+  <script defer src="assets/editor.js?v=2"></script>
 </head>
 <body>
 <header>
@@ -101,8 +101,12 @@
     </section>
   </div>
   <aside id="preview-pane">
-    <div class="preview-header">하객 화면 <a href="./" target="_blank" rel="noopener">현재 청첩장 열기 ↗</a></div>
-    <iframe title="수정 중인 청첩장 미리보기" id="preview" src="index.html?preview"></iframe>
+    <div class="preview-header"><label>하객 화면<select id="screen-size" aria-label="미리보기 너비">
+      <option value="320">작게 · 320</option>
+      <option value="390" selected>기본 · 390</option>
+      <option value="430">크게 · 430</option>
+    </select></label><a href="./" target="_blank" rel="noopener">현재 청첩장 열기 ↗</a></div>
+    <iframe title="수정 중인 청첩장 미리보기" id="preview" src="index.html?preview=1"></iframe>
   </aside>
 </main>
 <dialog id="done" aria-labelledby="done-title">

@@ -352,6 +352,10 @@
   for (const d of form.querySelectorAll('details')) {
     d.addEventListener('toggle', () => { if (d.open) update(d.dataset.jump); });
   }
+  $('screen-size').onchange = () => {
+    document.documentElement.style.setProperty('--preview-width', $('screen-size').value + 'px');
+    update(activeTarget);
+  };
   $('switch').onclick = () => {
     const viewing = document.body.classList.toggle('viewing');
     $('switch').textContent = viewing ? '편집하기' : '미리보기';
