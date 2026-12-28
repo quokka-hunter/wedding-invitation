@@ -153,17 +153,17 @@ window.WEDDING = {
     "zoom": 2.5
   },
   "share": {
-    "photo": "photo-bed82f32d5196f82217e73fcdf5b1a55bef33210.jpg",
+    "photo": "photo-86c88d4c6b2957e4a6de6fb3ec10625b6306ebad.jpg",
     "custom": "",
     "title": "영인♥계림 결혼합니다",
-    "description": "저희의 첫 시작을 축하해주세요",
+    "description": "저희의 첫 걸음을 축복해주세요!",
     "crop": {
       "fit": "contain",
-      "x": 43.8,
-      "y": 63.9,
-      "zoom": 1.71
+      "x": 0,
+      "y": 33.6,
+      "zoom": 1.32
     },
-    "image": "share-6217d1053048ccfb033a9a82da1a32878ea2011b.jpg",
-    "version": "my76icy9"
+    "image": "share-9ec96b2de106ad3927eb3ec1669300daddd79999.jpg",
+    "version": "my7bdx7m"
   }
 };
