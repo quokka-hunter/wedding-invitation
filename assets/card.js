@@ -24,7 +24,9 @@
     return {left:(w - dw) * view.x / 100, top:(h - dh) * view.y / 100, width:dw, height:dh};
   }
   function source(data) {
-    return data.share?.custom || data.share?.photo || data.cover || data.photos[0]?.file;
+    // Invitations predating share settings used the original cover.
+    if (!data.share) return data.cover || data.photos[0]?.file;
+    return data.share.custom || data.share.photo;
   }
   function defaults(data) {
     const [year,month,day] = data.date.split('-').map(Number);

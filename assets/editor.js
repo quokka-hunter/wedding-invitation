@@ -76,9 +76,14 @@
         col.append(node('h3', title), ...fields);
         $(id).append(col);
       };
-      group('couple', field('이름', person, 'name', 'text', true), field('영문 표기', person, 'english'));
+      const name = field('이름', person, 'name', 'text', true);
+      const given = field('혼주 소개용 이름', person, 'givenName');
+      const suggest = () => { given.querySelector('input').placeholder = window.weddingGivenName(person.name); };
+      name.querySelector('input').addEventListener('input', suggest);
+      suggest();
+      group('couple', name, field('영문 표기', person, 'english'));
       group('parents', field('아버지',person,'father'), field('어머니',person,'mother'),
-        field('관계',person,'relation'));
+        field('관계',person,'relation'), given);
       group('phones', field('본인',person,'phone','tel'), field('아버지',person,'fatherPhone','tel'),
         field('어머니',person,'motherPhone','tel'));
     }
@@ -172,8 +177,8 @@
   function remove(photo) {
     const photos = draft.photos;
     photos.splice(photos.indexOf(photo), 1);
-    release(photo);
     frames.replace(photo.file);
+    release(photo);
     if (draft.ending === photo.file) draft.ending = photos.at(-1)?.file || '';
   }
   function selectPhotos(photo) {
@@ -313,7 +318,7 @@
       photos.splice(photos.indexOf(previous),1,next);
       release(previous);
     } else {
-      if (isSample) photos.splice(0).forEach(photo => { release(photo); frames.replace(photo.file); });
+      if (isSample) photos.splice(0).forEach(photo => { frames.replace(photo.file); release(photo); });
       const firstBatch = !photos.length;
       photos.push(...additions);
       if (firstBatch) {
@@ -461,7 +466,7 @@
     if (dirty) { event.preventDefault(); event.returnValue = ''; }
   });
   preview.onload = () => update('cover');
-  const frames = window.makeFrameEditor({draft,pathFor,changed,cropChanged,renderPhotos,photoJpeg,setBusy,status});
+  const frames = window.makeFrameEditor({draft,blobs,pathFor,changed,cropChanged,renderPhotos,photoJpeg,setBusy,status});
   window.connectWeddingEditor({
     status, setBusy, validDraft,
     publish: (client, progress) => client.publish(published, draft, blobs, progress, frames.output()),

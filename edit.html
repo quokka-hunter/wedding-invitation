@@ -9,13 +9,13 @@
   <title>청첩장 편집</title>
   <link rel="icon" href="assets/bloom.svg">
   <link rel="stylesheet" href="assets/editor.css?v=6">
-  <script defer src="assets/accounts.js"></script>
+  <script defer src="assets/accounts.js?v=7"></script>
   <script defer src="assets/zip.js"></script>
   <script defer src="assets/publish-ui.js?v=5"></script>
-  <script defer src="assets/card.js?v=6"></script>
+  <script defer src="assets/card.js?v=7"></script>
   <script defer src="assets/card-output.js?v=6"></script>
-  <script defer src="assets/framing.js?v=6"></script>
-  <script defer src="assets/start.js?v=6" data-view="editor"></script>
+  <script defer src="assets/framing.js?v=7"></script>
+  <script defer src="assets/start.js?v=7" data-view="editor"></script>
 </head>
 <body>
 <header>
@@ -70,6 +70,7 @@
       <details id="share-settings" data-jump="sharing">
         <summary>카카오톡 공유</summary>
         <div class="fields">
+          <p>표지를 바꿔도 공유 사진과 구도는 그대로 유지됩니다.</p>
           <div class="source-line"><span id="share-source"></span><button type="button" id="pick-share">공유 사진 선택</button></div>
           <div class="card-preview">
             <div class="crop-frame" id="share-frame" tabindex="0" role="group" aria-label="공유 사진 위치 조절. 드래그하거나 방향키를 사용하세요.">
@@ -113,7 +114,10 @@
       </details>
       <details data-jump="letter">
         <summary>혼주와 가족 관계</summary>
-        <div class="fields"><div class="split" id="parents"></div></div>
+        <div class="fields">
+          <p>부모님은 성함 전체를, 신랑·신부는 성을 뺀 이름을 표시합니다. 자동으로 표시된 이름이 다르면 ‘혼주 소개용 이름’에 직접 입력하세요.</p>
+          <div class="split" id="parents"></div>
+        </div>
       </details>
       <details data-jump="venue">
         <summary>예식장과 오시는 길</summary>
@@ -173,7 +177,7 @@
       <option value="390" selected>기본 · 390</option>
       <option value="430">크게 · 430</option>
     </select></label><a href="./" target="_blank" rel="noopener">현재 청첩장 열기 ↗</a></div>
-    <iframe title="수정 중인 청첩장 미리보기" id="preview" src="index.html?preview=6"></iframe>
+    <iframe title="수정 중인 청첩장 미리보기" id="preview" src="index.html?preview=7"></iframe>
   </aside>
 </main>
 <template id="crop-tools">
@@ -193,11 +197,8 @@
 <dialog id="picker" aria-labelledby="picker-title">
   <div class="source-line"><h2 id="picker-title">사진 선택</h2><button type="button" id="close-picker">닫기</button></div>
   <div id="share-options">
-    <div class="row">
-      <button type="button" id="follow-cover">표지 사진 사용</button>
-      <button type="button" id="upload-share">공유 전용 사진 추가</button>
-    </div>
-    <small>공유 전용 사진은 갤러리에 표시되지 않습니다. 위치를 다시 조절할 수 있도록 업로드한 사진도 공개 저장소에 저장됩니다.</small>
+    <button type="button" id="upload-share">공유 전용 사진 추가</button>
+    <small>공유 전용 사진은 갤러리에 표시되지 않습니다. 공유 사진으로 선택한 원본은 갤러리에서 삭제해도 공유 사진을 바꿀 때까지 공개 저장소에 남습니다.</small>
   </div>
   <h3>웨딩 사진에서 선택</h3>
   <div id="photo-grid"></div>

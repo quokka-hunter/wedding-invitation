@@ -74,11 +74,13 @@
     };
   }
 
-  window.makeFrameEditor = ({draft, pathFor, changed, cropChanged, renderPhotos, photoJpeg, setBusy, status}) => {
+  window.makeFrameEditor = ({draft, blobs, pathFor, changed, cropChanged, renderPhotos, photoJpeg, setBusy, status}) => {
     const coverPhoto = () => draft.photos.find(p => p.file === draft.cover) || draft.photos[0];
     const oldFocus = {top:{y:0},bottom:{y:100},left:{x:0},right:{x:100},center:{y:50}};
     draft.coverCrop = card.crop(draft.coverCrop || oldFocus[coverPhoto()?.position] || defaultCover());
     draft.share = {photo:'', custom:'', title:'', description:'', ...draft.share};
+    // Pin the former default once when opening an older invitation.
+    if (!draft.share.photo && !draft.share.custom) draft.share.photo = coverPhoto()?.file || '';
     draft.share.crop = card.crop(draft.share.crop || defaultShare());
     let extra = null, picking;
     const previewCover = frame('cover', () => draft.coverCrop, cropChanged);
@@ -100,7 +102,7 @@
     }
     function shareSource() {
       if (draft.share.custom) return extra?.url || pathFor({file:draft.share.custom});
-      const p = draft.photos.find(p => p.file === draft.share.photo) || coverPhoto();
+      const p = draft.photos.find(p => p.file === draft.share.photo);
       return p && pathFor(p);
     }
     function refresh() {
@@ -108,7 +110,7 @@
       const label = name => '웨딩 사진 ' + (draft.photos.findIndex(x => x.file === name)+1) + '번';
       $('cover-source').textContent = p ? label(p.file) : '웨딩 사진을 추가해 주세요.';
       $('share-source').textContent = draft.share.custom ? '공유 전용 사진' :
-        draft.share.photo ? label(draft.share.photo) : '표지 사진과 연동';
+        draft.share.photo ? label(draft.share.photo) : '공유 사진을 선택해 주세요.';
       previewCover(p && pathFor(p));
       previewShare(shareSource());
       renderText();
@@ -117,7 +119,6 @@
       if (name === draft.cover) return;
       draft.cover = name;
       draft.coverCrop = defaultCover();
-      if (!draft.share.photo && !draft.share.custom) draft.share.crop = defaultShare();
     }
     function selectShare(name,upload = null) {
       if (!upload && !draft.share.custom && draft.share.photo === name) return;
@@ -129,7 +130,13 @@
     }
     function replace(oldName,newName) {
       if (oldName === draft.cover) setCover(newName || draft.photos[0]?.file || '');
-      if (oldName === draft.share.photo) selectShare(newName || '');
+      if (oldName === draft.share.photo) {
+        // Keep the original and its crop even when the gallery slot is replaced or removed.
+        const blob = blobs.get(oldName);
+        extra = blob ? {blob, url:URL.createObjectURL(blob)} : null;
+        draft.share.custom = blob ? 'new-share.jpg' : oldName;
+        draft.share.photo = '';
+      }
     }
     function showPicker(kind) {
       picking = kind;
@@ -161,12 +168,6 @@
     $('pick-cover').onclick = () => showPicker('cover');
     $('pick-share').onclick = () => showPicker('share');
     $('close-picker').onclick = () => picker.close();
-    $('follow-cover').onclick = () => {
-      picker.close();
-      selectShare('');
-      refresh();
-      changed('sharing');
-    };
     $('upload-share').onclick = () => {
       picker.close();
       $('share-upload').value = '';
