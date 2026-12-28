@@ -32,7 +32,7 @@ window.WEDDING = {
     ]
   },
   "date": "2027-05-22",
-  "kakaoJsKey": "",
+  "kakaoJsKey": "8faf0c39bf6e67230652c339ca261a5b",
   "venue": "",
   "address": "",
   "directions": "",

@@ -23,7 +23,7 @@ header{position:sticky;top:0;z-index:2;background:#fffefaed;backdrop-filter:blur
 .bar{height:76px}
 #switch{display:none}
 main{display:grid;grid-template-columns:minmax(0,1fr) min(var(--preview-width,390px),42%);gap:6%;align-items:start;margin:36px auto 80px}
-.intro,.fields,.finish,.account-side,.grid,#photos,#accounts,form,.photo-info{display:grid;gap:16px}
+.intro,.fields,.account-side,.grid,#photos,#accounts,form,.photo-info{display:grid;gap:16px}
 .intro{gap:10px;margin:6px 0 24px}
 .intro strong{color:var(--rose)}
 details{background:white;border:1px solid var(--line);border-radius:12px;scroll-margin-top:95px}
@@ -59,7 +59,31 @@ h3{color:#875256;font-size:15px;font-weight:600}
 .origin{background:#fbf5f5;border-radius:6px;color:var(--rose);padding:9px 12px;overflow-wrap:anywhere;user-select:all}
 @media(max-width:430px){.account .bank{grid-template-columns:minmax(0,1fr)}}
 .account button,.row .remove{margin-left:auto;color:var(--rose)}
-.finish{gap:8px;padding:30px 4px 0}
+.finish{margin-top:24px;background:transparent}
+.finish summary{font-size:14px;color:var(--muted);padding-block:13px}
+.connection{display:flex;align-items:center;justify-content:space-between;gap:15px;border-top:1px solid var(--line);padding:16px 0 0;margin-top:6px}
+.connection strong,.connection small{display:block}
+.connection button,.connection a{flex:none;color:var(--rose);font-size:13px}
+.connection small{margin-top:3px}
+#activity{border-left:3px solid #af7771;padding:8px 13px;background:#fffaf9}
+#activity[data-state="success"]{border-color:#557358;background:#f3f7f1}
+#activity[data-state="success"] strong{color:#3c6044}
+#activity .row{font-size:13px;gap:16px}
+#activity a{margin-top:7px}
+#github{width:min(94%,445px);max-width:94%;padding:clamp(18px,5vw,30px);max-height:90dvh;overflow:auto}
+#github p,#github .tools{margin:0}
+#github form{gap:12px}
+#github input:not([type=checkbox]){min-width:0}
+#github form label{min-width:0}
+#github small{display:block}
+#github #auth-error{color:#902c3d}
+#github #auth-error:empty{display:none}
+#remember-option label{display:flex;align-items:center;gap:9px}
+#remember-option small{margin-top:3px}
+#remember{width:17px;min-height:17px;height:17px;margin:0;accent-color:var(--rose)}
+#github form[inert]{opacity:.7}
+#save{min-width:83px}
+[hidden]{display:none!important}
 ol{margin:0;padding-left:22px}
 li{padding:3px 0}
 code{font-size:14px}

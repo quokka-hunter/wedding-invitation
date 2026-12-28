@@ -2,16 +2,17 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; frame-src 'self'; connect-src 'self' blob: https://api.github.com/repos/quokka-hunter/wedding-invitation/; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <title>청첩장 편집</title>
   <link rel="icon" href="assets/bloom.svg">
-  <link rel="stylesheet" href="assets/editor.css?v=4">
-  <script defer src="invitation.js?v=4"></script>
+  <link rel="stylesheet" href="assets/editor.css?v=5">
   <script defer src="assets/accounts.js"></script>
   <script defer src="assets/zip.js"></script>
-  <script defer src="assets/editor.js?v=4"></script>
+  <script defer src="assets/publish-ui.js?v=5"></script>
+  <script defer src="assets/start.js?v=5" data-view="editor"></script>
 </head>
 <body>
 <header>
@@ -19,7 +20,7 @@
     <h1><img alt="" src="assets/bloom.svg" width="29" height="34">청첩장 편집</h1>
     <div class="tools">
       <button type="button" id="switch">미리보기</button>
-      <button type="submit" class="primary" form="form" id="save">변경 파일 받기</button>
+      <button type="button" class="primary" id="save" disabled>반영하기</button>
     </div>
   </div>
 </header>
@@ -27,8 +28,22 @@
   <div id="work">
     <div class="intro">
       <h2>우리의 초대장</h2>
-      <p>이 화면에서 수정한 내용은 내 기기에서만 보입니다. 변경 파일을 받아 GitHub에 올리면 하객에게도 반영됩니다.</p>
-      <p><strong>사진과 연락처, 계좌번호는 업로드 후 공개됩니다.</strong> 공개해도 되는 정보만 입력하세요. 사용하지 않는 항목은 비워 두세요.</p>
+      <p>미리보기로 확인한 뒤 <strong>반영하기</strong>를 누르면 글과 사진이 함께 공개됩니다. 연락처와 계좌번호도 공개되니 사용하지 않는 항목은 비워 두세요.</p>
+      <div class="connection">
+        <div><strong id="connection-label">GitHub 연결</strong>
+          <small id="connection-hint">처음 한 번 연결하면 이 탭에서 바로 반영할 수 있어요.</small>
+        </div>
+        <button id="connect" type="button" disabled>연결하기</button>
+      </div>
+      <div id="activity" role="status" aria-live="polite" hidden>
+        <strong id="activity-title"></strong>
+        <p id="activity-note"></p>
+        <div class="row">
+          <a id="live-link" target="_blank" rel="noopener noreferrer" hidden>청첩장 열기 ↗</a>
+          <a id="commit-link" target="_blank" rel="noopener noreferrer" hidden>커밋 확인 ↗</a>
+          <a id="refresh-link" href="edit.html" target="_blank" rel="noopener noreferrer" hidden>최신 편집기 열기 ↗</a>
+        </div>
+      </div>
     </div>
     <form id="form" autocomplete="off">
       <details open data-jump="cover">
@@ -101,19 +116,18 @@
             <input name="kakaoJsKey" placeholder="웹용 JavaScript 키" spellcheck="false" autocapitalize="off" autocomplete="off">
           </label>
           <small>입력한 키는 공개됩니다. Admin 키, REST API 키, Client Secret은 입력하지 마세요.</small>
-          <p>키를 비워 두거나 미리보기에서 누르면 기기 공유 메뉴 또는 주소 복사를 사용합니다. 키를 저장한 뒤에는 배포된 청첩장에서 확인하세요.</p>
+          <p>키를 비워 두거나 미리보기에서 누르면 기기 공유 메뉴 또는 주소 복사를 사용합니다. 실제 공유는 배포된 청첩장에서 확인하세요.</p>
         </div>
       </details>
     </form>
-    <section class="finish">
-      <h3>수정한 내용 적용하기</h3>
-      <ol>
-        <li>상단의 <b>변경 파일 받기</b>를 눌러 주세요.</li>
-        <li>ZIP 파일이라면 압축을 풀어 주세요. <code>invitation.js</code>와 <code>photos</code> 폴더가 있으면 둘 다 선택하세요.</li>
-        <li><a id="upload" target="_blank" rel="noopener noreferrer" href="https://github.com/quokka-hunter/wedding-invitation/upload/gh-pages">GitHub에 파일 올리기 ↗</a>에서 선택한 파일과 폴더를 끌어다 놓고 <b>gh-pages</b> 브랜치에 <b>Commit changes</b>를 누르세요.</li>
-      </ol>
-      <p>해당 저장소에 쓰기 권한이 있는 사람만 적용할 수 있습니다. 창을 닫으면 내려받지 않은 변경 사항은 사라집니다.</p>
-    </section>
+    <details class="finish">
+      <summary>백업 및 수동 업로드</summary>
+      <div class="fields">
+        <p>수정본을 따로 보관하거나 GitHub에 직접 올릴 때 사용하세요. 파일을 받기만 하면 하객 화면은 바뀌지 않습니다.</p>
+        <button type="button" id="backup" disabled>변경 파일 받기</button>
+        <a id="upload" target="_blank" rel="noopener noreferrer" href="https://github.com/quokka-hunter/wedding-invitation/upload/gh-pages">GitHub에 파일 올리기 ↗</a>
+      </div>
+    </details>
   </div>
   <aside id="preview-pane">
     <div class="preview-header"><label>하객 화면<select id="screen-size" aria-label="미리보기 너비">
@@ -121,9 +135,31 @@
       <option value="390" selected>기본 · 390</option>
       <option value="430">크게 · 430</option>
     </select></label><a href="./" target="_blank" rel="noopener">현재 청첩장 열기 ↗</a></div>
-    <iframe title="수정 중인 청첩장 미리보기" id="preview" src="index.html?preview=4"></iframe>
+    <iframe title="수정 중인 청첩장 미리보기" id="preview" src="index.html?preview=5"></iframe>
   </aside>
 </main>
+<dialog id="github" aria-labelledby="github-title">
+  <form id="credentials">
+    <h2 id="github-title">GitHub 연결</h2>
+    <p>이 청첩장을 수정할 수 있는 계정으로 연결하세요. 토큰은 GitHub에만 전송되며 공개 파일에는 들어가지 않습니다.</p>
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new?name=Wedding+Invitation&amp;target_name=quokka-hunter&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">GitHub에서 토큰 만들기 ↗</a></li>
+      <li><b>Only select repositories</b>에서 <b>wedding-invitation</b>만 선택하세요.</li>
+      <li><b>Contents · Read and write</b>를 확인하고 <b>Generate token</b>을 누른 뒤 아래에 붙여 넣으세요.</li>
+    </ol>
+    <input type="text" name="username" value="quokka-hunter/wedding-invitation" autocomplete="username" readonly hidden>
+    <label>GitHub 토큰
+      <input id="token" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" required>
+    </label>
+    <small>카카오 키와 다른 값입니다. 토큰을 채팅이나 청첩장 입력란에 붙여 넣지 마세요.</small>
+    <div id="remember-option" hidden>
+      <label><input type="checkbox" id="remember">개인 기기의 비밀번호 관리자에 저장</label>
+      <small>이 도메인의 다른 페이지와 공유될 수 있어요. 공용 기기에서는 선택하지 마세요.</small>
+    </div>
+    <small id="auth-error" role="alert"></small>
+    <div class="tools"><button id="cancel-auth" type="button">취소</button><button type="submit" id="authorize" class="primary">연결하기</button></div>
+  </form>
+</dialog>
 <dialog id="done" aria-labelledby="done-title">
   <h2 id="done-title">변경 파일을 준비했습니다</h2>
   <p id="result"></p>

@@ -2,6 +2,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const form = $('form'), preview = $('preview');
+  const publisher = window.weddingPublisher;
+  let published = window.WEDDING;
   const draft = JSON.parse(JSON.stringify(window.WEDDING));
   delete draft.time; // Do not re-export the optional time in older invitations.
   const sides = [['groom','신랑'], ['bride','신부']];
@@ -41,6 +43,7 @@
     if (!persistent) statusTimer = setTimeout(() => { $('status').textContent = ''; }, 4500);
   }
   function update(jump = '', photoIndex) {
+    if (publisher.containsToken(draft)) return;
     if (jump) activeTarget = jump;
     const value = {...draft, date:draft.date || window.WEDDING.date};
     preview.contentWindow.postMessage({type:'invitation-preview', value, scrollTo:jump, photoIndex},
@@ -48,6 +51,8 @@
   }
   function changed(jump, photoIndex) {
     dirty = true;
+    $('save').disabled = busy || !publisher.canPublish;
+    if ($('activity').dataset.state === 'success') $('activity').hidden = true;
     update(jump, photoIndex);
   }
   function renderPeople() {
@@ -249,7 +254,9 @@
   function setBusy(value) {
     busy = value;
     form.inert = value;
-    $('save').disabled = value;
+    $('save').disabled = value || !publisher.canPublish || !dirty;
+    $('connect').disabled = value || !publisher.canPublish;
+    $('backup').disabled = value;
   }
   async function addPhotos(files, previous) {
     if (busy || !files.length) return;
@@ -266,7 +273,9 @@
         $('photo-status').textContent = '사진 준비 중… ' + (additions.length+1) + ' / ' + files.length;
         if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) throw Error('JPG, PNG, WebP 사진을 선택하세요.');
         const blob = await photoJpeg(file);
-        const key = 'new-' + (++sequence) + '.jpg';
+        let key;
+        do { key = 'new-' + (++sequence) + '.jpg'; }
+        while (draft.photos.some(p => p.file === key));
         blobs.set(key, blob);
         additions.push({file:key, alt:'', preview:URL.createObjectURL(blob)});
       }
@@ -341,8 +350,8 @@
       data.ending = renamed.get(data.ending);
       data.photos.forEach(p => { p.file = renamed.get(p.file); delete p.preview; });
     }
-    const source = '// edit.html에서 수정할 수 있습니다. 공개할 정보만 입력하세요.\nwindow.WEDDING = ' +
-      JSON.stringify(data,null,2) + ';\n';
+    data.photos.forEach(photo => { delete photo.preview; });
+    const source = publisher.configSource(data);
     const settings = new Blob([source], {type:'text/javascript;charset=utf-8'});
     if (files.length) {
       const zip = await window.makeWeddingZip([['invitation.js',settings], ...files]);
@@ -352,18 +361,30 @@
       offerDownload(settings,'invitation.js');
       $('result').textContent = '방금 받은 invitation.js 한 개를 올려 주세요. 이름에 (1) 등이 붙었다면 원래 이름으로 고쳐 주세요.';
     }
-    dirty = false;
     $('done').showModal();
   }
 
-  form.onsubmit = async event => {
-    event.preventDefault();
-    if (busy) return;
-    if (!draft.photos.length) { status('표지에 사용할 사진을 한 장 이상 선택해 주세요.'); return; }
+  // Never publish implicitly when someone presses Enter in a text field.
+  form.onsubmit = event => event.preventDefault();
+  function validDraft() {
+    if (busy || !form.reportValidity()) return false;
+    if (!draft.photos.length) { status('표지에 사용할 사진을 한 장 이상 선택해 주세요.'); return false; }
     if (!draft.groom.name || !draft.bride.name || !draft.title || !draft.message) {
       status('이름과 초대 글을 확인해 주세요.');
-      return;
+      return false;
     }
+    if (publisher.containsToken(draft)) {
+      status('공개할 내용에 GitHub 토큰이 있습니다. 토큰은 GitHub 연결 창에만 입력해 주세요.');
+      return false;
+    }
+    if (draft.kakaoJsKey && !/^[a-zA-Z0-9]{32}$/.test(draft.kakaoJsKey)) {
+      status('카카오 JavaScript 키를 확인하세요. 사용하지 않으면 비워 두세요.');
+      return false;
+    }
+    return true;
+  }
+  $('backup').onclick = async () => {
+    if (!validDraft()) return;
     setBusy(true);
     status('변경 파일을 준비하고 있습니다.',true);
     try { await exportChanges(); status(''); }
@@ -406,6 +427,20 @@
     if (dirty) { event.preventDefault(); event.returnValue = ''; }
   });
   preview.onload = () => update('cover');
+  window.connectWeddingEditor({
+    status, setBusy, validDraft,
+    publish: (client, progress) => client.publish(published, draft, blobs, progress),
+    saved: result => {
+      if (result) {
+        published = result.data;
+        draft.photos.forEach((p,i) => { p.file = published.photos[i].file; });
+        draft.cover = published.cover;
+        draft.ending = published.ending;
+        blobs.clear();
+      }
+      dirty = false;
+    }
+  });
   renderPeople();
   renderAccounts();
   renderPhotos();
