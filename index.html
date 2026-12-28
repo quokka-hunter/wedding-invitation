@@ -18,10 +18,10 @@
   <!-- invitation-card:end -->
   <link rel="icon" href="assets/bloom.svg" type="image/svg+xml">
   <link rel="preload" href="assets/cormorant.woff?v=2" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/page.css?v=6">
+  <link rel="stylesheet" href="assets/page.css?v=8">
   <script defer src="assets/accounts.js?v=7"></script>
   <script defer src="assets/card.js?v=7"></script>
-  <script defer src="assets/start.js?v=7" data-view="guest"></script>
+  <script defer src="assets/start.js?v=8" data-view="guest"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -61,8 +61,12 @@
       <span class="eyebrow" lang="en" id="count-label"></span>
     </section>
     <section id="gallery" class="gallery" aria-label="웨딩 사진">
-      <button id="open-photo" aria-label="사진 크게 보기" class="picture" type="button"><img id="slide" alt="" loading="lazy" draggable="false"></button>
-      <div class="pager"></div>
+      <h2 lang="en">Gallery</h2>
+      <p>사진을 누르면 전체 화면으로 볼 수 있습니다.</p>
+      <div id="photo-grid"></div>
+      <button id="more-photos" type="button" aria-controls="photo-grid" hidden>
+        <svg aria-hidden="true"><use href="#next"/></svg>더 보기
+      </button>
     </section>
     <section id="venue" class="venue appear" hidden>
       <svg class="section-icon"><use href="#location"/></svg>
@@ -112,7 +116,11 @@
   <dialog id="viewer" aria-label="웨딩 사진 크게 보기">
     <button type="button" class="dismiss" aria-label="사진 닫기"><svg><use href="#close"/></svg></button>
     <img id="large" draggable="false" alt="">
-    <div class="pager"></div>
+    <div class="pager">
+      <button type="button" id="prev-photo" aria-label="이전 사진"><svg><use href="#next"/></svg></button>
+      <span id="photo-count" aria-live="polite"></span>
+      <button type="button" id="next-photo" aria-label="다음 사진"><svg><use href="#next"/></svg></button>
+    </div>
   </dialog>
   <output class="notice" aria-live="polite"></output>
 </body>
