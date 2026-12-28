@@ -142,7 +142,7 @@ window.WEDDING = {
     "zoom": 2.5
   },
   "share": {
-    "photo": "",
+    "photo": "photo-bed82f32d5196f82217e73fcdf5b1a55bef33210.jpg",
     "custom": "",
     "title": "영인♥계림 결혼합니다",
     "description": "저희의 첫 시작을 축하해주세요",

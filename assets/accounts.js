@@ -1,3 +1,6 @@
+// Only the family introduction abbreviates a Korean full name.
+window.weddingGivenName = name => (name || '').trim().replace(/^[가-힣]\s*(?=[가-힣]+$)/u, '');
+
 // Both the invitation and its editor resolve empty holder fields from the same names.
 window.weddingAccount = (person, side, account) => {
   const names = new Map([['아버지', person.father], ['어머니', person.mother], [side, person.name]]);

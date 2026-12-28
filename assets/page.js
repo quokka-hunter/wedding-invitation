@@ -260,7 +260,8 @@
       const parents = [person.father, person.mother].filter(Boolean).join(' · ');
       if (parents) family.append(parents, el('small', '의 ' + person.relation));
       else family.append(el('small', role));
-      family.append(el('strong', person.name));
+      const name = parents ? person.givenName?.trim() || window.weddingGivenName(person.name) : person.name;
+      family.append(el('strong', name));
       $('family').append(family);
     }
     for (const group of ['contact','gift']) {

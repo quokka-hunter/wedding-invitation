@@ -151,13 +151,15 @@
         const card = window.weddingCard, out = window.cardOutput;
         const before = base.share || {}, share = data.share;
         share.photo = renamed.get(share.photo) || '';
-        if (assets?.original) {
+        const detached = share.custom && base.photos.some(p => p.file === share.custom);
+        if (assets?.original || detached) {
           progress('공유 전용 사진 저장 중');
-          const sha = await upload(assets.original);
+          // Keep a saved gallery original before its old path is replaced or removed.
+          const sha = detached ? id(files.get(photoPath(share.custom))) : await upload(assets.original);
           share.custom = 'share-source-' + sha + '.jpg';
           add(photoPath(share.custom),sha);
         } else if (share.custom && !files.has(photoPath(share.custom))) throw unreadable();
-        if (!before.image || !files.has(photoPath(before.image)) || !out.samePicture(base,data)) {
+        if (!before.image || !files.has(photoPath(before.image)) || !out.samePicture(base,draft)) {
           progress('공유 사진에 선택한 구도 적용 중');
           let jpg;
           try { jpg = await assets.thumbnail(); }
