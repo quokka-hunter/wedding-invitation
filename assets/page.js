@@ -116,8 +116,20 @@
     if (location) lines.push('LOCATION:' + esc(location));
     lines.push('SUMMARY:' + esc(data.groom.name + ' · ' + data.bride.name + ' 결혼식'),
       'URL:' + url, 'END:VEVENT', 'END:VCALENDAR', '');
+    // Fold long location lines without splitting a UTF-8 character.
+    const encoder = new TextEncoder();
+    const folded = lines.map(line => {
+      let output = '', bytes = 0;
+      for (const char of line) {
+        const size = encoder.encode(char).length;
+        if (bytes + size > 75) { output += '\r\n '; bytes = 1; }
+        output += char;
+        bytes += size;
+      }
+      return output;
+    });
     const link = el('a');
-    link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], {type:'text/calendar;charset=utf-8'}));
+    link.href = URL.createObjectURL(new Blob([folded.join('\r\n')], {type:'text/calendar;charset=utf-8'}));
     link.download = 'wedding.ics';
     document.body.append(link);
     link.click();
@@ -130,7 +142,7 @@
     const src = photo.preview || 'photos/' + encodeURIComponent(photo.file);
     if (img.getAttribute('src') !== src) img.src = src;
     img.alt = photo.alt || '웨딩 사진';
-    img.style.objectPosition = photo.position || 'center';
+    img.style.objectPosition = img.id === 'large' ? 'center' : (photo.position || 'center');
   }
   function slideTo(index) {
     if (!photos.length) return;
@@ -275,7 +287,7 @@
     $('gallery').hidden = $('cover').parentElement.hidden = $('ending').hidden = !photos.length;
     picture($('cover'), photos.find(p => p.file === data.cover) || photos[0]);
     picture($('ending'), photos.find(p => p.file === data.ending) || photos.at(-1));
-    slideTo(0);
+    slideTo(preview && current < photos.length ? current : 0);
     renderFamilies();
     setDate();
   }
@@ -318,6 +330,7 @@
     window.addEventListener('message', e => {
       if (e.origin === location.origin && e.source === window.parent && e.data?.type === 'invitation-preview') {
         render(e.data.value);
+        if (Number.isInteger(e.data.photoIndex) && e.data.photoIndex >= 0) slideTo(e.data.photoIndex);
         const dest = $(e.data.scrollTo);
         if (dest) dest.scrollIntoView({behavior:'instant',block:'center'});
       }

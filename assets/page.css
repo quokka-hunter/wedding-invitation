@@ -1,4 +1,4 @@
-@font-face{font-family:Cormorant;src:url(cormorant.woff) format("woff");font-display:swap}
+@font-face{font-family:Cormorant;src:url(cormorant.woff?v=2) format("woff");font-display:swap}
 @font-face{font-family:Bodoni;src:url(bodoni.woff) format("woff");font-display:swap}
 @font-face{font-family:NotoAdditional;src:url(korean-extra.woff) format("woff");font-display:swap;unicode-range:U+AC00-D7A3}
 @font-face{font-family:NotoWedding;src:url(korean.woff) format("woff");font-display:swap;unicode-range:U+AC00-D7A3}
@@ -39,11 +39,11 @@ p{white-space:pre-line}
 .family{font-size:clamp(14px,3.84vw,16px);line-height:2.15}
 .family::before{content:"";display:block;width:31px;height:1px;background:#cba5a4;margin:36px auto 23px}
 .family strong{font-weight:600;margin-left:9px}
-.family small{font-size:.9em;color:#775f5e;margin-left:4px}
+.family small{font-size:.9em;color:#775f5e;margin-left:1px}
 .calendar{padding:58px 6.5% 47px}
 .eyebrow{display:block;font:400 16px/1.4 var(--roman);letter-spacing:.21em;text-transform:uppercase;text-indent:.21em}
 #wedding-day{display:block;margin:16px 0 14px;color:#4f3839;font:400 19px/1.5 var(--roman);letter-spacing:.075em;text-indent:.075em;font-variant-numeric:lining-nums}
-table{width:100%;table-layout:fixed;border-spacing:0;font:400 17px/1 var(--roman);font-variant-numeric:lining-nums}
+table{width:100%;table-layout:fixed;border-spacing:0;font:400 18px/1 var(--roman);font-variant-numeric:lining-nums}
 th,td{font-weight:400;padding:0;height:clamp(36px,10.1vw,45px)}
 th{font-size:16px;color:#765e5f}
 td:first-child,th:first-child{color:var(--accent)}
