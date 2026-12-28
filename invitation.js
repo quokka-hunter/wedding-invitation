@@ -7,8 +7,8 @@ window.WEDDING = {
     "mother": "공미영",
     "relation": "아들",
     "phone": "010-2326-3573",
-    "fatherPhone": "010-4542-3573",
-    "motherPhone": "010-8869-3144",
+    "fatherPhone": "",
+    "motherPhone": "",
     "accounts": [
       {
         "relation": "신랑",
@@ -31,8 +31,8 @@ window.WEDDING = {
     "mother": "정선희",
     "relation": "딸",
     "phone": "010-4468-3334",
-    "fatherPhone": "010-3261-0679",
-    "motherPhone": "010-4568-0679",
+    "fatherPhone": "",
+    "motherPhone": "",
     "accounts": [
       {
         "relation": "신부",
