@@ -129,13 +129,13 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   }
 
-  function picture(img, photo) {
+  function picture(img, photo, position = 'center') {
     if (!photo) return;
     const src = photo.preview || 'photos/' + encodeURIComponent(photo.file);
     if (img.getAttribute('src') !== src) img.src = src;
     img.alt = photo.alt || '웨딩 사진';
     if (img.id === 'cover' && data.coverCrop) window.weddingCard.place(img,data.coverCrop);
-    else img.style.objectPosition = img.id === 'ending' ? (photo.position || 'center') : 'center';
+    else img.style.objectPosition = img.id === 'ending' ? (photo.position || 'center') : position;
   }
 
   const firstBatch = 9;
@@ -162,7 +162,7 @@
         thumb.append(img);
         grid.append(thumb);
       }
-      picture(thumb.firstChild, photos[i]);
+      picture(thumb.firstChild, photos[i], photos[i].thumbPosition || '50% 25%');
       thumb.setAttribute('aria-label', (i + 1) + '번 사진 크게 보기' + (photos[i].alt ? ', ' + photos[i].alt : ''));
     }
     if (viewer.open) {
@@ -366,7 +366,7 @@
         window.weddingCard.place($('cover'),data.coverCrop);
       } else if (e.data?.type === 'invitation-preview') {
         const index = e.data.photoIndex;
-        const inspect = Number.isInteger(index) && index >= 0 && index < e.data.value.photos.length;
+        const inspect = e.data.scrollTo === 'gallery' && Number.isInteger(index) && index >= 0 && index < e.data.value.photos.length;
         if (inspect && index >= firstBatch) expanded = true;
         render(e.data.value);
         if (inspect && viewer.open) slideTo(index);
