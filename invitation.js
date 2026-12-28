@@ -95,6 +95,10 @@ window.WEDDING = {
       "alt": ""
     },
     {
+      "file": "photo-bed82f32d5196f82217e73fcdf5b1a55bef33210.jpg",
+      "alt": ""
+    },
+    {
       "file": "photo-e4449e30ee0cb2b8ecc82d37faefae13c5734da4.jpg",
       "alt": "",
       "position": "center"
@@ -129,26 +133,26 @@ window.WEDDING = {
       "alt": ""
     }
   ],
-  "cover": "photo-e4449e30ee0cb2b8ecc82d37faefae13c5734da4.jpg",
+  "cover": "photo-bed82f32d5196f82217e73fcdf5b1a55bef33210.jpg",
   "ending": "photo-3dda215afe7c25789f6b3d8ab62a1616447073cd.jpg",
   "coverCrop": {
-    "fit": "cover",
-    "x": 50,
-    "y": 14,
-    "zoom": 1
+    "fit": "contain",
+    "x": 44.5,
+    "y": 48.5,
+    "zoom": 2.5
   },
   "share": {
     "photo": "",
     "custom": "",
-    "title": "",
-    "description": "",
+    "title": "영인♥계림 결혼합니다",
+    "description": "저희의 첫 시작을 축하해주세요",
     "crop": {
-      "fit": "cover",
-      "x": 50,
-      "y": 12,
-      "zoom": 1
+      "fit": "contain",
+      "x": 43.8,
+      "y": 63.9,
+      "zoom": 1.71
     },
-    "image": "share-64e080457c9ce0fef8ac95f1114e00fc0f09dc7c.jpg",
-    "version": "64e080457c"
+    "image": "share-6217d1053048ccfb033a9a82da1a32878ea2011b.jpg",
+    "version": "my76icy9"
   }
 };
