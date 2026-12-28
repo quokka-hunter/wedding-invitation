@@ -7,10 +7,11 @@
   <meta name="referrer" content="no-referrer">
   <title>청첩장 편집</title>
   <link rel="icon" href="assets/bloom.svg">
-  <link rel="stylesheet" href="assets/editor.css?v=2">
-  <script defer src="invitation.js"></script>
+  <link rel="stylesheet" href="assets/editor.css?v=4">
+  <script defer src="invitation.js?v=4"></script>
+  <script defer src="assets/accounts.js"></script>
   <script defer src="assets/zip.js"></script>
-  <script defer src="assets/editor.js?v=2"></script>
+  <script defer src="assets/editor.js?v=4"></script>
 </head>
 <body>
 <header>
@@ -31,13 +32,10 @@
     </div>
     <form id="form" autocomplete="off">
       <details open data-jump="cover">
-        <summary>두 사람과 예식 일시</summary>
+        <summary>두 사람과 예식 날짜</summary>
         <div class="fields">
           <div class="split" id="couple"></div>
-          <div class="split">
-            <label>예식 날짜<input type="date" name="date" min="1900-01-01" max="2200-12-31" required></label>
-            <label>예식 시간 · 한국 기준<input name="time" type="time"></label>
-          </div>
+          <label>예식 날짜<input type="date" name="date" min="1900-01-01" max="2200-12-31" required></label>
         </div>
       </details>
       <details data-jump="gallery">
@@ -84,9 +82,26 @@
       <details data-jump="gift">
         <summary>마음 전하실 곳</summary>
         <div class="fields">
-          <p>여러 계좌를 등록할 수 있습니다. 번호가 없는 계좌는 표시하지 않습니다.</p>
+          <p>관계를 선택하면 두 사람과 혼주 정보에서 성함을 가져옵니다. 예금주가 다르면 성함을 직접 입력하세요. 입력한 성함을 지우면 다시 연동됩니다.</p>
+          <p>계좌번호가 비어 있으면 하객에게 보이지 않습니다.</p>
           <div id="accounts"></div>
           <button type="button" id="clear-accounts">예시 계좌 지우기</button>
+        </div>
+      </details>
+      <details data-jump="sharing">
+        <summary>카카오톡 공유</summary>
+        <div class="fields">
+          <p>카카오톡 친구 선택창을 바로 열려면 <a href="https://developers.kakao.com/console/app" target="_blank" rel="noopener noreferrer">카카오디벨로퍼스</a>에서 아래 두 곳에 이 주소를 등록하세요.</p>
+          <code class="origin">https://quokka-hunter.github.io</code>
+          <ol>
+            <li>앱 → 플랫폼 키 → JavaScript 키 → JavaScript SDK 도메인</li>
+            <li>앱 → 제품 링크 관리 → 웹 도메인</li>
+          </ol>
+          <label>카카오 JavaScript 키 (선택)
+            <input name="kakaoJsKey" placeholder="웹용 JavaScript 키" spellcheck="false" autocapitalize="off" autocomplete="off">
+          </label>
+          <small>입력한 키는 공개됩니다. Admin 키, REST API 키, Client Secret은 입력하지 마세요.</small>
+          <p>키를 비워 두거나 미리보기에서 누르면 기기 공유 메뉴 또는 주소 복사를 사용합니다. 키를 저장한 뒤에는 배포된 청첩장에서 확인하세요.</p>
         </div>
       </details>
     </form>
@@ -106,7 +121,7 @@
       <option value="390" selected>기본 · 390</option>
       <option value="430">크게 · 430</option>
     </select></label><a href="./" target="_blank" rel="noopener">현재 청첩장 열기 ↗</a></div>
-    <iframe title="수정 중인 청첩장 미리보기" id="preview" src="index.html?preview=1"></iframe>
+    <iframe title="수정 중인 청첩장 미리보기" id="preview" src="index.html?preview=4"></iframe>
   </aside>
 </main>
 <dialog id="done" aria-labelledby="done-title">

@@ -4,14 +4,16 @@ window.WEDDING = {
   "groom": {
     "english": "SEOJUN",
     "name": "한서준",
-    "father": "한경수",
+    "father": "한기준",
     "mother": "윤정희",
     "relation": "아들",
     "phone": "010-0000-0000",
     "fatherPhone": "",
     "motherPhone": "",
     "accounts": [
-      { "bank": "예시은행", "number": "000-0000-0000", "holder": "한서준" }
+      { "relation": "아버지", "holder": "", "bank": "예시은행", "number": "000-0000-0000" },
+      { "relation": "어머니", "holder": "", "bank": "예시은행", "number": "000-0000-0000" },
+      { "relation": "신랑", "holder": "", "bank": "예시은행", "number": "000-0000-0000" }
     ]
   },
   "bride": {
@@ -24,11 +26,13 @@ window.WEDDING = {
     "fatherPhone": "",
     "motherPhone": "",
     "accounts": [
-      { "bank": "예시은행", "number": "000-0000-0000", "holder": "정하은" }
+      { "relation": "아버지", "holder": "", "bank": "예시은행", "number": "000-0000-0000" },
+      { "relation": "어머니", "holder": "", "bank": "예시은행", "number": "000-0000-0000" },
+      { "relation": "신부", "holder": "", "bank": "예시은행", "number": "000-0000-0000" }
     ]
   },
   "date": "2027-05-22",
-  "time": "13:00",
+  "kakaoJsKey": "",
   "venue": "",
   "address": "",
   "directions": "",

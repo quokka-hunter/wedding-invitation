@@ -82,7 +82,10 @@ td.wedding span{background:var(--accent);color:#fff}
 .share-options{gap:7%;margin-top:30px}
 .share-options button{font-size:14px;min-width:72px;display:grid;justify-items:center;gap:11px}
 .share-options span{display:grid;place-items:center;width:52px;height:52px;background:#f5f1f1;border-radius:50%}
-.share-options button:first-child span{background:#f8e5e5;color:#763f47}
+#share-kakao span{background:#fee500}
+#share-kakao svg{width:36px;height:36px;fill:#321e1e;stroke:none}
+#share-kakao text{fill:#fee500;font:bold 9px Arial,sans-serif;letter-spacing:-.35px}
+#share-kakao:hover span{background:#f6da00}
 .closing{position:relative;z-index:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;color:white;min-height:490px;aspect-ratio:2/3;width:100%;padding:13% 16px max(12%,env(safe-area-inset-bottom));background:#867269}
 .closing img,.closing::before{position:absolute;inset:0;z-index:-2}
 .closing::before{content:"";z-index:-1;background:linear-gradient(#251c1b88,rgba(30,24,21,.25) 46%,rgba(28,21,18,.61))}
@@ -103,6 +106,10 @@ dialog::backdrop{background:rgba(32,21,21,.54)}
 #sheet-body .record{display:flex;align-items:center;gap:5px;padding:14px 0;border-top:1px solid #f2e7e7;text-align:left;font-size:15px;line-height:1.85}
 .record>div{flex:1;min-width:0}
 .record small{display:block;font:14px/1.7 system-ui,sans-serif;color:#7a6263;overflow-wrap:anywhere}
+.record.account .owner{font-size:16px;font-weight:600}
+.record.account small{margin-top:3px;line-height:1.65;color:#665353;font-variant-numeric:tabular-nums}
+.record.account .number{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.record.account .action{flex-shrink:0}
 .record .action{min-width:56px;padding:6px 10px;gap:6px}
 .record svg{width:16px;height:16px}
 #viewer{background:#171514;color:white;width:100%;height:100%;max-width:none;max-height:none}

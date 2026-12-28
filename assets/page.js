@@ -7,7 +7,7 @@
   const preview = window !== window.parent && new URLSearchParams(location.search).has('preview');
   const pad = n => String(n).padStart(2, '0');
   const ONE_DAY = 86400000;
-  let data, photos, current, eventDay, toastTimer;
+  let data, photos, current, eventDay, toastTimer, activeFamily;
 
   function el(tag, text, className) {
     const node = document.createElement(tag);
@@ -30,6 +30,7 @@
     return node;
   }
   function openSheet(title, ...nodes) {
+    activeFamily = null;
     $('sheet-title').textContent = title;
     body.replaceChildren(...nodes);
     sheet.querySelector('output').textContent = '';
@@ -83,13 +84,6 @@
         cell.setAttribute('aria-label', month + '월 ' + day + '일 예식일');
       }
     }
-    let timeText = '캘린더에 추가';
-    if (data.time) {
-      const [hour, minute] = data.time.split(':').map(Number);
-      timeText = (hour < 12 ? '오전 ' : '오후 ') + (hour % 12 || 12) + '시' + (minute ? ' ' + minute + '분' : '');
-    }
-    $('wedding-time').textContent = timeText;
-    $('save-date').setAttribute('aria-label', timeText + ' · 캘린더에 예식 일정 추가');
     countDays();
   }
 
@@ -107,11 +101,9 @@
     const esc = t => t.replace(/([\\,;])/g, '\\$1').replace(/\r?\n/g, '\\n');
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wedding invitation//KO',
       'BEGIN:VEVENT', 'UID:' + data.date + '-wedding@quokka-hunter.github.io', 'DTSTAMP:' + utc(Date.now())];
-    if (data.time) {
-      const [h,m] = data.time.split(':').map(Number);
-      const start = eventDay + ((h - 9) * 60 + m) * 60000;
-      lines.push('DTSTART:' + utc(start), 'DURATION:PT1H');
-    } else lines.push('DTSTART;VALUE=DATE:' + data.date.replaceAll('-', ''));
+    // All-day events have an exclusive end date and no time zone.
+    lines.push('DTSTART;VALUE=DATE:' + utc(eventDay).slice(0,8),
+      'DTEND;VALUE=DATE:' + utc(eventDay + ONE_DAY).slice(0,8));
     const location = [data.venue, data.address].filter(Boolean).join(' ');
     if (location) lines.push('LOCATION:' + esc(location));
     lines.push('SUMMARY:' + esc(data.groom.name + ' · ' + data.bride.name + ' 결혼식'),
@@ -231,12 +223,33 @@
     }
     return row;
   }
-  function accountRow(account) {
-    const row = el('div', '', 'record');
-    const detail = el('div', [account.bank, account.holder].filter(Boolean).join(' · '));
-    detail.append(el('small', account.number));
-    row.append(detail, button('복사', () => copy(account.number.replace(/[-\s]/g, ''), '계좌번호')));
+  function accountRow(account, person, role) {
+    const {relation, holder} = window.weddingAccount(person, role, account);
+    const owner = [relation, holder].filter(Boolean).join(' ');
+    const row = el('div', '', 'record account');
+    const detail = el('div');
+    const bank = el('small');
+    if (account.bank) bank.append(account.bank + ' ');
+    bank.append(el('span', account.number, 'number'));
+    detail.append(el('div', owner, 'owner'), bank);
+    const copyNumber = button('복사', () => copy(account.number.replace(/[-\s]/g, ''), '계좌번호'));
+    copyNumber.setAttribute('aria-label', owner + ' 계좌번호 복사');
+    row.append(detail, copyNumber);
     return row;
+  }
+  function showFamily(key, role, group) {
+    const person = data[key];
+    const isContact = group === 'contact';
+    const accounts = person.accounts.filter(a => a.number.trim());
+    const rows = isContact ? contacts(person,role).map(contactRow) :
+      accounts.map(a => accountRow(a,person,role));
+    if (!rows.length) { sheet.close(); return; }
+    const title = role + ' ' + person.name + ' 측' + (isContact ? ' 연락처' : ' 계좌');
+    openSheet(title, ...rows);
+    activeFamily = {key, role, group};
+    if (!isContact && accounts.some(a => /^0+$/.test(a.number.replace(/\D/g, '')))) {
+      body.append(el('p', '0으로만 된 번호는 예시 계좌입니다.'));
+    }
   }
   function renderFamilies() {
     $('family').replaceChildren();
@@ -259,15 +272,16 @@
         if (!records.length) continue;
         const title = role + ' ' + person.name + ' 측';
         const item = el('div');
-        item.append(el('span', title), button(contact ? '연락처 보기' : '마음 전하실 곳', () => {
-          openSheet(title + (contact ? ' 연락처' : ' 계좌'), ...records.map(contact ? contactRow : accountRow));
-          if (!contact && records.some(a => /^0+$/.test(a.number.replace(/\D/g, '')))) {
-            body.append(el('p', '0으로만 된 번호는 예시 계좌입니다.'));
-          }
-        }));
+        const label = contact ? '연락처 보기' : '마음 전하실 곳';
+        const show = button(label, () => showFamily(key, role, group));
+        show.setAttribute('aria-label', title + ' ' + label);
+        item.append(el('span', title), show);
         list.append(item);
       }
       $(group).hidden = !list.childElementCount;
+    }
+    if (preview && sheet.open && activeFamily) {
+      showFamily(activeFamily.key, activeFamily.role, activeFamily.group);
     }
   }
   function render(config) {
@@ -307,16 +321,10 @@
     download.download = 'invitation-qr.png';
     openSheet('청첩장 QR 코드', image, el('p', '카메라로 스캔하면 청첩장이 열립니다.'), download);
   };
-  $('share-card').onclick = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({title:document.title, text:data.groom.name + ' · ' + data.bride.name + '의 결혼식에 초대합니다.', url});
-        return;
-      } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    openSheet('청첩장 공유하기', el('p', '주소를 복사해 카카오톡이나 문자로 보내 주세요.'),
-      button('주소 복사', () => copy(url, '청첩장 주소')));
-  };
+  $('share-kakao').onclick = () => window.shareWeddingOnKakao(data, url, () => {
+    openSheet('카카오톡으로 공유하기', el('p', '청첩장 주소를 복사해 카카오톡 대화방에 붙여 넣어 주세요.'),
+      button('청첩장 주소 복사', () => copy(url, '청첩장 주소')));
+  });
   for (const dialog of [sheet, viewer]) {
     dialog.querySelector('.dismiss').onclick = () => dialog.close();
     dialog.addEventListener('click', event => {
@@ -335,7 +343,7 @@
         render(e.data.value);
         if (Number.isInteger(e.data.photoIndex) && e.data.photoIndex >= 0) slideTo(e.data.photoIndex);
         const dest = $(e.data.scrollTo);
-        if (dest) dest.scrollIntoView({behavior:'instant',block:'center'});
+        if (dest && !sheet.open && !viewer.open) dest.scrollIntoView({behavior:'instant',block:'center'});
       }
     });
   } else if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

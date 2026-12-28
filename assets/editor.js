@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   const form = $('form'), preview = $('preview');
   const draft = JSON.parse(JSON.stringify(window.WEDDING));
+  delete draft.time; // Do not re-export the optional time in older invitations.
   const sides = [['groom','신랑'], ['bride','신부']];
   const blobs = new Map();
   const photoLimit = 30;
@@ -65,6 +66,44 @@
         field('어머니',person,'motherPhone','tel'));
     }
   }
+  function accountFields(person, title, account) {
+    const head = node('div','','split');
+    const relation = node('label','관계');
+    const select = node('select');
+    const custom = node('input');
+    custom.placeholder = '관계 직접 입력';
+    custom.setAttribute('aria-label','관계 직접 입력');
+    const roles = ['아버지','어머니',title];
+    for (const role of roles) select.add(new Option(role,role));
+    select.add(new Option('직접 입력',''));
+    const owner = window.weddingAccount(person, title, account);
+    account.relation = owner.relation;
+    select.value = roles.includes(owner.relation) ? owner.relation : '';
+    custom.hidden = !!select.value;
+    custom.value = select.value ? '' : owner.relation;
+    const name = field('성함 (예금주)', account, 'holder');
+    const input = name.querySelector('input');
+    const linkedName = () => window.weddingAccount(person, title, account).familyName;
+    const syncName = () => {
+      input.value = account.holder || linkedName();
+      input.placeholder = linkedName() || '성함 입력';
+    };
+    input.oninput = () => {
+      const value = input.value.trim();
+      account.holder = value === linkedName() ? '' : value;
+    };
+    input.onblur = syncName;
+    select.oninput = () => {
+      custom.hidden = !!select.value;
+      account.relation = select.value || custom.value.trim();
+      syncName();
+    };
+    custom.oninput = () => { account.relation = custom.value.trim(); syncName(); };
+    syncName();
+    relation.append(select, custom);
+    head.append(relation, name);
+    return head;
+  }
   function renderAccounts() {
     $('accounts').replaceChildren();
     for (const [side,title] of sides) {
@@ -73,9 +112,9 @@
       group.append(node('h3', title + ' 측'));
       list.forEach((account, index) => {
         const row = node('div','','account');
-        const head = node('div','','split');
-        head.append(field('은행',account,'bank'), field('예금주',account,'holder'));
-        row.append(head, field('계좌번호',account,'number','tel'), action('계좌 삭제', () => {
+        const bank = node('div','','split bank');
+        bank.append(field('은행',account,'bank'), field('계좌번호',account,'number','tel'));
+        row.append(accountFields(draft[side],title,account), bank, action('계좌 삭제', () => {
           list.splice(index, 1);
           renderAccounts();
           changed('gift');
@@ -83,12 +122,13 @@
         group.append(row);
       });
       group.append(action('+ ' + title + ' 측 계좌 추가', () => {
-        list.push({bank:'',number:'',holder:''});
+        const relation = ['아버지','어머니',title].find(r => !list.some(a => a.relation === r)) || title;
+        list.push({relation,holder:'',bank:'',number:''});
         renderAccounts();
         changed('gift');
         const columns = $('accounts').querySelectorAll('.account-side');
-        const inputs = columns[side === 'groom' ? 0 : 1].querySelectorAll('.account input');
-        inputs[inputs.length - 3].focus();
+        const rows = columns[side === 'groom' ? 0 : 1].querySelectorAll('.account');
+        rows[rows.length - 1].querySelector('select').focus();
       }));
       $('accounts').append(group);
     }
@@ -339,7 +379,8 @@
   form.addEventListener('input', e => {
     if (e.target.type === 'file') return;
     const name = e.target.name;
-    const jump = e.target.dataset.prop === 'name' ? 'letter' : name === 'closing' ? 'ending' : name === 'date' || name === 'time' ? 'month' :
+    if (['name','father','mother'].includes(e.target.dataset.prop)) renderAccounts();
+    const jump = e.target.dataset.prop === 'name' ? 'letter' : name === 'closing' ? 'ending' : name === 'date' ? 'month' :
       e.target.closest('details')?.dataset.jump;
     const card = e.target.closest('.photo');
     changed(jump, card ? Number(card.dataset.index) : undefined);
