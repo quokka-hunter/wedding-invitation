@@ -15,7 +15,7 @@
   <script defer src="assets/card.js?v=7"></script>
   <script defer src="assets/card-output.js?v=6"></script>
   <script defer src="assets/framing.js?v=7"></script>
-  <script defer src="assets/start.js?v=7" data-view="editor"></script>
+  <script defer src="assets/start.js?v=8" data-view="editor"></script>
 </head>
 <body>
 <header>
@@ -95,7 +95,7 @@
       <details data-jump="gallery">
         <summary>웨딩 사진 <small id="photo-count"></small></summary>
         <div class="fields">
-          <p>여러 장을 한 번에 선택할 수 있습니다. 갤러리에서는 가로·세로 사진을 모두 원래 비율로 보여 줍니다. 표지와 마지막 사진을 아래에서 지정하세요.</p>
+          <p>여러 장을 한 번에 선택할 수 있습니다. 처음 9장은 정사각형으로 보이고, 더 보기를 누르면 나머지 사진도 펼쳐집니다. 사진을 누르면 원래 비율로 크게 볼 수 있습니다. 표지와 마지막 사진을 아래에서 지정하세요.</p>
           <input id="choose" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
           <button type="button" id="add-photo">사진 추가 또는 여기에 놓기</button>
           <small id="sample-warning" hidden>사진을 추가하면 예시 사진 4장은 모두 빠집니다. 한 장씩 바꾸려면 각 사진의 교체 버튼을 누르세요.</small>
@@ -177,7 +177,7 @@
       <option value="390" selected>기본 · 390</option>
       <option value="430">크게 · 430</option>
     </select></label><a href="./" target="_blank" rel="noopener">현재 청첩장 열기 ↗</a></div>
-    <iframe title="수정 중인 청첩장 미리보기" id="preview" src="index.html?preview=7"></iframe>
+    <iframe title="수정 중인 청첩장 미리보기" id="preview" src="index.html?preview=8"></iframe>
   </aside>
 </main>
 <template id="crop-tools">

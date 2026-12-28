@@ -135,65 +135,78 @@
     if (img.getAttribute('src') !== src) img.src = src;
     img.alt = photo.alt || '웨딩 사진';
     if (img.id === 'cover' && data.coverCrop) window.weddingCard.place(img,data.coverCrop);
-    else img.style.objectPosition = ['slide','large'].includes(img.id) ? 'center' : (photo.position || 'center');
+    else img.style.objectPosition = img.id === 'ending' ? (photo.position || 'center') : 'center';
   }
+
+  const firstBatch = 9;
+  const grid = $('photo-grid'), more = $('more-photos');
+  let expanded = false;
+
+  function renderGallery() {
+    if (photos.length <= firstBatch) expanded = false;
+    const count = expanded ? photos.length : Math.min(firstBatch, photos.length);
+    more.hidden = count === photos.length;
+    // Keep existing buttons and images in place while expanding or editing the card.
+    while (grid.childElementCount > count) grid.lastElementChild.remove();
+    for (let i = 0; i < count; i++) {
+      let thumb = grid.children[i];
+      if (!thumb) {
+        thumb = button('', () => {
+          slideTo(i);
+          viewer.showModal();
+        }, 'picture');
+        thumb.setAttribute('aria-haspopup', 'dialog');
+        const img = el('img');
+        img.loading = 'lazy';
+        img.draggable = false;
+        thumb.append(img);
+        grid.append(thumb);
+      }
+      picture(thumb.firstChild, photos[i]);
+      thumb.setAttribute('aria-label', (i + 1) + '번 사진 크게 보기' + (photos[i].alt ? ', ' + photos[i].alt : ''));
+    }
+    if (viewer.open) {
+      if (count) slideTo(Math.min(current, photos.length - 1));
+      else viewer.close();
+    }
+  }
+
   function slideTo(index) {
-    if (!photos.length) return;
     current = (index + photos.length) % photos.length;
-    picture($('slide'), photos[current]);
-    if (viewer.open) picture($('large'), photos[current]);
-    document.querySelectorAll('.pager').forEach(node => {
-      node.hidden = photos.length === 1;
-      node.querySelector('span').textContent = (current + 1) + ' / ' + photos.length;
-    });
-    const image = viewer.open ? $('large') : $('slide');
+    const image = $('large');
+    picture(image, photos[current]);
+    $('prev-photo').hidden = $('next-photo').hidden = photos.length === 1;
+    $('photo-count').textContent = (current + 1) + ' / ' + photos.length;
     if (image.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       image.animate([{opacity:.55},{opacity:1}], {duration:250});
     }
   }
+
   function initGallery() {
-    document.querySelectorAll('.pager').forEach(node => {
-      const counter = el('span');
-      counter.setAttribute('aria-live', 'polite');
-      const move = delta => {
-        const b = button('', () => slideTo(current + delta), '');
-        b.setAttribute('aria-label', delta < 0 ? '이전 사진' : '다음 사진');
-        b.append(icon('next'));
-        return b;
-      };
-      node.append(move(-1), counter, move(1));
+    more.onclick = () => {
+      expanded = true;
+      renderGallery();
+      grid.children[firstBatch].focus({preventScroll:true});
+    };
+    $('prev-photo').onclick = () => slideTo(current - 1);
+    $('next-photo').onclick = () => slideTo(current + 1);
+    const image = $('large');
+    let start;
+    image.addEventListener('pointerdown', e => {
+      if (!e.isPrimary) { start = null; return; }
+      start = {x:e.clientX, y:e.clientY};
+      image.setPointerCapture(e.pointerId);
     });
-    for (const node of [$('open-photo'), $('large')]) {
-      let start, suppress = false;
-      node.addEventListener('pointerdown', e => {
-        suppress = false;
-        if (!e.isPrimary) { start = null; suppress = true; return; }
-        start = {x:e.clientX, y:e.clientY};
-        node.setPointerCapture(e.pointerId);
-      });
-      node.addEventListener('pointermove', e => {
-        if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) suppress = true;
-      });
-      node.addEventListener('pointercancel', () => { start = null; suppress = true; });
-      node.addEventListener('pointerup', e => {
-        if (!start) return;
-        const dx = e.clientX - start.x, dy = e.clientY - start.y;
-        if (Math.hypot(dx, dy) > 10) suppress = true;
-        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-          slideTo(current + (dx > 0 ? -1 : 1));
-        }
-        start = null;
-      });
-      node.addEventListener('click', e => {
-        if (node === $('open-photo') && (!suppress || !e.detail)) {
-          picture($('large'), photos[current]);
-          viewer.showModal();
-        }
-        suppress = false;
-      });
-    }
-    document.addEventListener('keydown', e => {
-      if (!viewer.open && !$('gallery').contains(document.activeElement)) return;
+    image.addEventListener('pointercancel', () => { start = null; });
+    image.addEventListener('pointerup', e => {
+      if (!start) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        slideTo(current + (dx > 0 ? -1 : 1));
+      }
+    });
+    viewer.addEventListener('keydown', e => {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
         slideTo(current + (e.key === 'ArrowRight' ? 1 : -1));
@@ -258,8 +271,13 @@
       const person = data[key];
       const family = el('div');
       const parents = [person.father, person.mother].filter(Boolean).join(' · ');
-      if (parents) family.append(parents, el('small', '의 ' + person.relation));
-      else family.append(el('small', role));
+      if (parents) {
+        family.className = 'family-row';
+        family.append(el('span', parents), el('small', '의'), el('small', person.relation));
+      } else {
+        family.className = 'couple-only';
+        family.append(el('small', role));
+      }
       const name = parents ? person.givenName?.trim() || window.weddingGivenName(person.name) : person.name;
       family.append(el('strong', name));
       $('family').append(family);
@@ -306,7 +324,7 @@
     $('gallery').hidden = $('cover').parentElement.hidden = $('ending').hidden = !photos.length;
     picture($('cover'), photos.find(p => p.file === data.cover) || photos[0]);
     picture($('ending'), photos.find(p => p.file === data.ending) || photos.at(-1));
-    slideTo(preview && current < photos.length ? current : 0);
+    renderGallery();
     renderFamilies();
     setDate();
   }
@@ -347,9 +365,13 @@
         data.coverCrop = e.data.value;
         window.weddingCard.place($('cover'),data.coverCrop);
       } else if (e.data?.type === 'invitation-preview') {
+        const index = e.data.photoIndex;
+        const inspect = Number.isInteger(index) && index >= 0 && index < e.data.value.photos.length;
+        if (inspect && index >= firstBatch) expanded = true;
         render(e.data.value);
-        if (Number.isInteger(e.data.photoIndex) && e.data.photoIndex >= 0) slideTo(e.data.photoIndex);
-        const dest = $(e.data.scrollTo);
+        if (inspect && viewer.open) slideTo(index);
+        const dest = inspect ? grid.children[index] : $(e.data.scrollTo);
+        if (inspect && !viewer.open) dest?.focus({preventScroll:true});
         if (dest && !sheet.open && !viewer.open) dest.scrollIntoView({behavior:'instant',block:'center'});
       }
     });
