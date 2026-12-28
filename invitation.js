@@ -130,5 +130,25 @@ window.WEDDING = {
     }
   ],
   "cover": "photo-e4449e30ee0cb2b8ecc82d37faefae13c5734da4.jpg",
-  "ending": "photo-3dda215afe7c25789f6b3d8ab62a1616447073cd.jpg"
+  "ending": "photo-3dda215afe7c25789f6b3d8ab62a1616447073cd.jpg",
+  "coverCrop": {
+    "fit": "cover",
+    "x": 50,
+    "y": 14,
+    "zoom": 1
+  },
+  "share": {
+    "photo": "",
+    "custom": "",
+    "title": "",
+    "description": "",
+    "crop": {
+      "fit": "cover",
+      "x": 50,
+      "y": 12,
+      "zoom": 1
+    },
+    "image": "share-64e080457c9ce0fef8ac95f1114e00fc0f09dc7c.jpg",
+    "version": "64e080457c"
+  }
 };

@@ -134,7 +134,8 @@
     const src = photo.preview || 'photos/' + encodeURIComponent(photo.file);
     if (img.getAttribute('src') !== src) img.src = src;
     img.alt = photo.alt || '웨딩 사진';
-    img.style.objectPosition = img.id === 'large' ? 'center' : (photo.position || 'center');
+    if (img.id === 'cover' && data.coverCrop) window.weddingCard.place(img,data.coverCrop);
+    else img.style.objectPosition = ['slide','large'].includes(img.id) ? 'center' : (photo.position || 'center');
   }
   function slideTo(index) {
     if (!photos.length) return;
@@ -311,7 +312,8 @@
 
   $('save-date').onclick = calendarFile;
   $('copy-place').onclick = () => copy(data.address, '주소');
-  $('copy-url').onclick = () => copy(url, '청첩장 주소');
+  const shareUrl = () => window.weddingCard.link(data,url);
+  $('copy-url').onclick = () => copy(shareUrl(), '청첩장 주소');
   $('show-qr').onclick = () => {
     const image = el('img');
     image.src = 'assets/invitation-qr.png?v=2';
@@ -321,9 +323,9 @@
     download.download = 'invitation-qr.png';
     openSheet('청첩장 QR 코드', image, el('p', '카메라로 스캔하면 청첩장이 열립니다.'), download);
   };
-  $('share-kakao').onclick = () => window.shareWeddingOnKakao(data, url, () => {
+  $('share-kakao').onclick = () => window.shareWeddingOnKakao(data, shareUrl(), () => {
     openSheet('카카오톡으로 공유하기', el('p', '청첩장 주소를 복사해 카카오톡 대화방에 붙여 넣어 주세요.'),
-      button('청첩장 주소 복사', () => copy(url, '청첩장 주소')));
+      button('청첩장 주소 복사', () => copy(shareUrl(), '청첩장 주소')));
   });
   for (const dialog of [sheet, viewer]) {
     dialog.querySelector('.dismiss').onclick = () => dialog.close();
@@ -339,7 +341,11 @@
   document.addEventListener('visibilitychange', countDays);
   if (preview) {
     window.addEventListener('message', e => {
-      if (e.origin === location.origin && e.source === window.parent && e.data?.type === 'invitation-preview') {
+      if (e.origin !== location.origin || e.source !== window.parent) return;
+      if (e.data?.type === 'cover-crop') {
+        data.coverCrop = e.data.value;
+        window.weddingCard.place($('cover'),data.coverCrop);
+      } else if (e.data?.type === 'invitation-preview') {
         render(e.data.value);
         if (Number.isInteger(e.data.photoIndex) && e.data.photoIndex >= 0) slideTo(e.data.photoIndex);
         const dest = $(e.data.scrollTo);

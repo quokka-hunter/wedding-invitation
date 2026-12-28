@@ -22,17 +22,13 @@
   }
 
   window.shareWeddingOnKakao = async (data, url, fallback) => {
-    const title = data.groom.name + ' · ' + data.bride.name + '의 결혼식에 초대합니다';
-    const [year, month, day] = data.date.split('-').map(Number);
-    const weekday = '일월화수목금토'[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
-    const date = year + '년 ' + month + '월 ' + day + '일 ' + weekday + '요일';
-    const description = [date, data.venue].filter(Boolean).join(' · ');
+    const content = window.weddingCard.content(data,url);
+    const {title,description} = content;
     if (ready) {
       const link = {mobileWebUrl:url, webUrl:url};
-      const cover = data.cover || data.photos[0]?.file;
-      const payload = cover ? {
+      const payload = content.imageUrl ? {
         objectType:'feed',
-        content:{title, description, imageUrl:new URL('photos/' + encodeURIComponent(cover), url).href, link},
+        content:{...content, link},
         buttons:[{title:'청첩장 보기', link}]
       } : {objectType:'text', text:title + '\n' + description, link, buttonTitle:'청첩장 보기'};
       try {
