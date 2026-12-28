@@ -25,11 +25,13 @@
     if (!/^[^/\\\x00-\x1f]+\.(jpe?g|png|webp)$/i.test(name)) throw unreadable();
     return 'photos/' + name;
   }
+  function blobText(blob) {
+    return new TextDecoder().decode(Uint8Array.from(atob(blob.content), c => c.charCodeAt(0)));
+  }
   function settings(blob) {
     // Only parse the data, never execute script text returned by the GitHub API.
     try {
-      const bytes = Uint8Array.from(atob(blob.content), c => c.charCodeAt(0));
-      const text = new TextDecoder().decode(bytes);
+      const text = blobText(blob);
       const source = text.replace(/^(?:\s*\/\/[^\n]*\n)*\s*window\.WEDDING\s*=\s*/, '').replace(/;\s*$/, '');
       return JSON.parse(source);
     } catch { throw unreadable(); }
@@ -96,7 +98,7 @@
           'GitHub의 최종 응답을 받지 못했습니다. 저장소와 배포 상태를 확인한 뒤 다시 시도해 주세요.');
       }
     }
-    async function publish(base, draft, blobs, progress) {
+    async function publish(base, draft, blobs, progress, assets) {
       const data = clone(draft);
       for (const photo of data.photos) delete photo.preview;
       if (containsToken(data)) throw new PublishError('secret','공개할 내용에서 GitHub 토큰을 지워 주세요.');
@@ -109,6 +111,9 @@
       const add = (path, sha) => {
         if (files.get(path) !== sha) edits.set(path, {path, mode:'100644', type:'blob', sha});
       };
+      const upload = async blob => id((await request('/git/blobs', {
+        encoding:'base64',content:await base64(blob)
+      })).sha);
       // Reuse existing Git blobs when reordering or changing the cover. Content-addressed
       // names keep previously cached images from replacing a new photo after publication.
       const renamed = new Map();
@@ -121,12 +126,11 @@
         let sha;
         if (blob) {
           progress('사진 올리는 중 · ' + (++count) + ' / ' + blobs.size);
-          sha = id((await request('/git/blobs', {encoding:'base64',content:await base64(blob)})).sha);
+          sha = await upload(blob);
         } else {
           sha = id(files.get(path));
         }
-        // cover.jpg is also the stable Open Graph thumbnail. Retain the original
-        // under its own name if the user moves it into the gallery.
+        // Preserve the original when the legacy cover alias is reassigned.
         if (blob || (name === 'cover.jpg' && name !== data.cover)) {
           const stem = 'photo-' + sha;
           let suffix = 1;
@@ -143,6 +147,41 @@
       data.cover = renamed.get(data.cover);
       data.ending = renamed.get(data.ending);
       if (!data.cover || !data.ending) throw unreadable();
+      if (data.share) {
+        const card = window.weddingCard, out = window.cardOutput;
+        const before = base.share || {}, share = data.share;
+        share.photo = renamed.get(share.photo) || '';
+        if (assets?.original) {
+          progress('공유 전용 사진 저장 중');
+          const sha = await upload(assets.original);
+          share.custom = 'share-source-' + sha + '.jpg';
+          add(photoPath(share.custom),sha);
+        } else if (share.custom && !files.has(photoPath(share.custom))) throw unreadable();
+        if (!before.image || !files.has(photoPath(before.image)) || !out.samePicture(base,data)) {
+          progress('공유 사진에 선택한 구도 적용 중');
+          let jpg;
+          try { jpg = await assets.thumbnail(); }
+          catch { throw new PublishError('photo','공유 사진을 불러오지 못했습니다. 사진을 다시 선택해 주세요.'); }
+          const sha = await upload(jpg);
+          share.image = 'share-' + sha + '.jpg';
+          add(photoPath(share.image),sha);
+        } else share.image = before.image;
+        for (const old of [before.image, before.custom]) {
+          if (/^share-(?:source-)?[0-9a-f]{40}\.jpg$/.test(old) && old !== share.image && old !== share.custom &&
+              files.has(photoPath(old)) && !kept.has(photoPath(old))) add(photoPath(old),null);
+        }
+        // The native Kakao button and pasted URLs must see the same card in one commit.
+        if (!before.version || !same(card.content(base,site),card.content(data,site))) {
+          progress('카카오톡과 링크 미리보기 업데이트 중');
+          share.version = Date.now().toString(36);
+          const path = 'index.html';
+          const html = blobText(await request('/git/blobs/' + id(files.get(path))));
+          let content;
+          try { content = out.index(html,data,site); }
+          catch { throw new PublishError('html','공유 카드 영역을 찾지 못해 저장을 중단했습니다. 편집기를 새로 열어 주세요.'); }
+          if (content !== html) edits.set(path,{path,mode:'100644',type:'blob',content});
+        }
+      }
       // Remove only previously listed editor-managed pictures, never unrelated files.
       for (const old of base.photos) {
         const path = photoPath(old.file);

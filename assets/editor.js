@@ -49,10 +49,22 @@
     preview.contentWindow.postMessage({type:'invitation-preview', value, scrollTo:jump, photoIndex},
       location.protocol === 'file:' ? '*' : location.origin);
   }
-  function changed(jump, photoIndex) {
+  function markDirty() {
     dirty = true;
     $('save').disabled = busy || !publisher.canPublish;
     if ($('activity').dataset.state === 'success') $('activity').hidden = true;
+  }
+  function cropChanged(kind) {
+    markDirty();
+    if (kind === 'cover') {
+      activeTarget = 'cover';
+      preview.contentWindow.postMessage({type:'cover-crop', value:draft.coverCrop},
+        location.protocol === 'file:' ? '*' : location.origin);
+    }
+  }
+  function changed(jump, photoIndex) {
+    markDirty();
+    frames.renderText();
     update(jump, photoIndex);
   }
   function renderPeople() {
@@ -161,7 +173,7 @@
     const photos = draft.photos;
     photos.splice(photos.indexOf(photo), 1);
     release(photo);
-    if (draft.cover === photo.file) draft.cover = photos[0]?.file || '';
+    frames.replace(photo.file);
     if (draft.ending === photo.file) draft.ending = photos.at(-1)?.file || '';
   }
   function selectPhotos(photo) {
@@ -175,6 +187,7 @@
       samples.every(file => draft.photos.some(p => p.file === file));
   }
   function renderPhotos() {
+    frames.refresh();
     $('sample-warning').hidden = !hasSamples();
     const photos = draft.photos;
     $('photos').replaceChildren();
@@ -184,11 +197,18 @@
       const thumb = node('img');
       thumb.src = pathFor(photo);
       thumb.alt = photo.alt;
-      thumb.style.objectPosition = photo.position || 'center';
       const tools = node('div','','photo-info');
       const row = node('div','','row');
       const pick = (key, label, jump) => {
-        const btn = action(label, () => { draft[key] = photo.file; renderPhotos(); changed(jump); });
+        const btn = action(label, () => {
+          if (key === 'cover') {
+            frames.setCover(photo.file);
+            $('cover-settings').open = true;
+            $('cover-settings').scrollIntoView({block:'start'});
+          } else draft[key] = photo.file;
+          renderPhotos();
+          changed(jump);
+        });
         btn.setAttribute('aria-pressed', String(draft[key] === photo.file));
         return btn;
       };
@@ -207,16 +227,16 @@
         move(-1,'↑'), move(1,'↓'));
       const ops = node('div','','row');
       const position = node('select');
-      position.setAttribute('aria-label', (i+1) + '번 사진 자르기 기준');
+      position.setAttribute('aria-label', '마지막 사진 자르기 기준');
       for (const [value,label] of [['center','가운데'],['top','위쪽'],['bottom','아래쪽'],['left','왼쪽'],['right','오른쪽']]) {
         position.add(new Option(label, value));
       }
       position.value = photo.position || 'center';
       position.oninput = () => {
         photo.position = position.value;
-        thumb.style.objectPosition = position.value;
       };
-      ops.append(position, action('교체', () => selectPhotos(photo)),
+      if (draft.ending === photo.file) ops.append(node('small','맺음말 위치'),position);
+      ops.append(action('교체', () => selectPhotos(photo)),
         action('삭제', () => { remove(photo); renderPhotos(); changed('gallery'); }, 'remove'));
       const desc = field('사진 설명',photo,'alt');
       desc.querySelector('input').placeholder = '선택 사항';
@@ -288,16 +308,16 @@
     }
     if (previous) {
       const next = additions[0];
-      if (draft.cover === previous.file) draft.cover = next.file;
+      frames.replace(previous.file,next.file);
       if (draft.ending === previous.file) draft.ending = next.file;
       photos.splice(photos.indexOf(previous),1,next);
       release(previous);
     } else {
-      if (isSample) photos.splice(0).forEach(release);
+      if (isSample) photos.splice(0).forEach(photo => { release(photo); frames.replace(photo.file); });
       const firstBatch = !photos.length;
       photos.push(...additions);
       if (firstBatch) {
-        draft.cover = photos[0].file;
+        frames.setCover(photos[0].file);
         draft.ending = photos.at(-1).file;
       }
     }
@@ -329,9 +349,9 @@
   async function exportChanges() {
     const files = [];
     const data = JSON.parse(JSON.stringify(draft));
-    if (blobs.size || data.cover !== 'cover.jpg') {
-      // Stable names keep the Open Graph thumbnail in sync. Rename from the
-      // original list, never from intermediate replacements (cover swaps).
+    const media = frames.output();
+    {
+      // Keep backup paths independent of the original list when the cover changes.
       const renamed = new Map();
       let i = 0;
       for (const photo of data.photos) {
@@ -348,19 +368,33 @@
       }
       data.cover = renamed.get(data.cover);
       data.ending = renamed.get(data.ending);
+      data.share.photo = renamed.get(data.share.photo) || '';
       data.photos.forEach(p => { p.file = renamed.get(p.file); delete p.preview; });
     }
-    data.photos.forEach(photo => { delete photo.preview; });
+    data.share.version = Date.now().toString(36);
+    if (data.share.custom) {
+      let original = media.original;
+      if (!original) {
+        const response = await fetch(pathFor({file:data.share.custom}),{cache:'no-store'});
+        if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) throw Error('Photo unavailable');
+        original = await response.blob();
+      }
+      data.share.custom = 'share-source-' + data.share.version + '.jpg';
+      files.push(['photos/' + data.share.custom, original]);
+    }
+    data.share.image = 'share-' + data.share.version + '.jpg';
+    files.push(['photos/' + data.share.image,await media.thumbnail()]);
+    if (location.protocol !== 'file:') {
+      const html = await fetch('index.html?backup=' + data.share.version,{cache:'no-store'});
+      if (!html.ok) throw Error('Page unavailable');
+      const page = window.cardOutput.index(await html.text(),data,publisher.site);
+      files.push(['index.html',new Blob([page],{type:'text/html;charset=utf-8'})]);
+    }
     const source = publisher.configSource(data);
     const settings = new Blob([source], {type:'text/javascript;charset=utf-8'});
-    if (files.length) {
-      const zip = await window.makeWeddingZip([['invitation.js',settings], ...files]);
-      offerDownload(zip,'wedding-update.zip');
-      $('result').textContent = 'wedding-update.zip을 풀고 그 안의 invitation.js와 photos 폴더를 함께 끌어다 놓으세요. ZIP 파일 자체는 올리지 마세요.';
-    } else {
-      offerDownload(settings,'invitation.js');
-      $('result').textContent = '방금 받은 invitation.js 한 개를 올려 주세요. 이름에 (1) 등이 붙었다면 원래 이름으로 고쳐 주세요.';
-    }
+    const zip = await window.makeWeddingZip([['invitation.js',settings], ...files]);
+    offerDownload(zip,'wedding-update.zip');
+    $('result').textContent = 'wedding-update.zip을 풀고 안에 있는 파일과 photos 폴더를 함께 올려 주세요. ZIP 파일 자체는 올리지 마세요.';
     $('done').showModal();
   }
 
@@ -401,7 +435,7 @@
     if (e.target.type === 'file') return;
     const name = e.target.name;
     if (['name','father','mother'].includes(e.target.dataset.prop)) renderAccounts();
-    const jump = e.target.dataset.prop === 'name' ? 'letter' : name === 'closing' ? 'ending' : name === 'date' ? 'month' :
+    const jump = e.target.dataset.prop === 'name' ? 'letter' : e.target.getAttribute('aria-label') === '마지막 사진 자르기 기준' || name === 'closing' ? 'ending' : name === 'date' ? 'month' :
       e.target.closest('details')?.dataset.jump;
     const card = e.target.closest('.photo');
     changed(jump, card ? Number(card.dataset.index) : undefined);
@@ -427,16 +461,19 @@
     if (dirty) { event.preventDefault(); event.returnValue = ''; }
   });
   preview.onload = () => update('cover');
+  const frames = window.makeFrameEditor({draft,pathFor,changed,cropChanged,renderPhotos,photoJpeg,setBusy,status});
   window.connectWeddingEditor({
     status, setBusy, validDraft,
-    publish: (client, progress) => client.publish(published, draft, blobs, progress),
+    publish: (client, progress) => client.publish(published, draft, blobs, progress, frames.output()),
     saved: result => {
       if (result) {
         published = result.data;
         draft.photos.forEach((p,i) => { p.file = published.photos[i].file; });
         draft.cover = published.cover;
         draft.ending = published.ending;
+        draft.share = JSON.parse(JSON.stringify(published.share));
         blobs.clear();
+        frames.refresh();
       }
       dirty = false;
     }
