@@ -1,0 +1,336 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const url = document.querySelector('[property="og:url"]').content;
+  const sheet = $('sheet'), viewer = $('viewer'), body = $('sheet-body');
+  const sides = [['groom', '신랑'], ['bride', '신부']];
+  const preview = window !== window.parent && location.search === '?preview';
+  const pad = n => String(n).padStart(2, '0');
+  const ONE_DAY = 86400000;
+  let data, photos, current, eventDay, toastTimer;
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const use = document.createElementNS(svg.namespaceURI, 'use');
+    use.setAttribute('href', '#' + name);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.append(use);
+    return svg;
+  }
+  function button(text, fn, cls = 'action') {
+    const node = el('button', text, cls);
+    node.type = 'button';
+    node.onclick = fn;
+    return node;
+  }
+  function openSheet(title, ...nodes) {
+    $('sheet-title').textContent = title;
+    body.replaceChildren(...nodes);
+    sheet.querySelector('output').textContent = '';
+    if (!sheet.open) sheet.showModal();
+  }
+  function notify(message) {
+    clearTimeout(toastTimer);
+    document.querySelectorAll('.notice').forEach(n => { n.textContent = ''; });
+    const output = document.querySelector(sheet.open ? '#sheet output' : 'body > output');
+    output.textContent = message;
+    toastTimer = setTimeout(() => { output.textContent = ''; }, 2100);
+  }
+  async function copy(text, label) {
+    try {
+      await navigator.clipboard.writeText(text);
+      notify(label + ' 복사 완료');
+    } catch {
+      const input = el('input');
+      input.value = text;
+      input.readOnly = true;
+      openSheet(label + ' 복사', el('p', '선택된 내용을 길게 누르거나 Ctrl+C로 복사해 주세요.'), input);
+      input.focus();
+      input.select();
+    }
+  }
+
+  function setDate() {
+    const [year, month, day] = data.date.split('-').map(Number);
+    eventDay = Date.UTC(year, month - 1, day);
+    const weekday = new Date(eventDay).getUTCDay();
+    const date = [year, pad(month), pad(day)];
+    $('cover-date').textContent = date.join('.');
+    $('wedding-day').textContent = date.join('. ') + '. ' + ['SUN','MON','TUE','WED','THU','FRI','SAT'][weekday];
+    $('cover-date').dateTime = $('wedding-day').dateTime = data.date;
+    const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+    const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    $('month').replaceChildren();
+    let row;
+    for (let i = 0; i < Math.ceil((first + last) / 7) * 7; i++) {
+      if (i % 7 === 0) row = $('month').insertRow();
+      const d = i + 1 - first;
+      const cell = row.insertCell();
+      const value = new Date(Date.UTC(year, month - 1, d)).getUTCDate();
+      cell.append(el('span', String(value)));
+      if (d < 1 || d > last) {
+        cell.className = 'other';
+        cell.setAttribute('aria-hidden', 'true');
+      }
+      if (d === day) {
+        cell.className = 'wedding';
+        cell.setAttribute('aria-label', month + '월 ' + day + '일 예식일');
+      }
+    }
+    let timeText = '캘린더에 추가';
+    if (data.time) {
+      const [hour, minute] = data.time.split(':').map(Number);
+      timeText = (hour < 12 ? '오전 ' : '오후 ') + (hour % 12 || 12) + '시' + (minute ? ' ' + minute + '분' : '');
+    }
+    $('wedding-time').textContent = timeText;
+    $('save-date').setAttribute('aria-label', timeText + ' · 캘린더에 예식 일정 추가');
+    countDays();
+  }
+
+  function countDays() {
+    // Count civil dates in Korea, even when guests open the invitation abroad.
+    const today = Math.floor((Date.now() + 9 * 3600000) / ONE_DAY);
+    const diff = eventDay / ONE_DAY - today;
+    $('days').classList.toggle('today', diff === 0);
+    $('days').textContent = diff ? Math.abs(diff) : 'D-Day';
+    const label = Math.abs(diff) === 1 ? 'Day' : 'Days';
+    $('count-label').textContent = !diff ? 'Our Wedding Day' : label + (diff > 0 ? ' to go' : ' together');
+  }
+  function calendarFile() {
+    const utc = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const esc = t => t.replace(/([\\,;])/g, '\\$1').replace(/\r?\n/g, '\\n');
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wedding invitation//KO',
+      'BEGIN:VEVENT', 'UID:' + data.date + '-wedding@quokka-hunter.github.io', 'DTSTAMP:' + utc(Date.now())];
+    if (data.time) {
+      const [h,m] = data.time.split(':').map(Number);
+      const start = eventDay + ((h - 9) * 60 + m) * 60000;
+      lines.push('DTSTART:' + utc(start), 'DURATION:PT1H');
+    } else lines.push('DTSTART;VALUE=DATE:' + data.date.replaceAll('-', ''));
+    const location = [data.venue, data.address].filter(Boolean).join(' ');
+    if (location) lines.push('LOCATION:' + esc(location));
+    lines.push('SUMMARY:' + esc(data.groom.name + ' · ' + data.bride.name + ' 결혼식'),
+      'URL:' + url, 'END:VEVENT', 'END:VCALENDAR', '');
+    const link = el('a');
+    link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], {type:'text/calendar;charset=utf-8'}));
+    link.download = 'wedding.ics';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  }
+
+  function picture(img, photo) {
+    if (!photo) return;
+    const src = photo.preview || 'photos/' + encodeURIComponent(photo.file);
+    if (img.getAttribute('src') !== src) img.src = src;
+    img.alt = photo.alt || '웨딩 사진';
+    img.style.objectPosition = photo.position || 'center';
+  }
+  function slideTo(index) {
+    if (!photos.length) return;
+    current = (index + photos.length) % photos.length;
+    picture($('slide'), photos[current]);
+    if (viewer.open) picture($('large'), photos[current]);
+    document.querySelectorAll('.pager').forEach(node => {
+      node.hidden = photos.length === 1;
+      node.querySelector('span').textContent = (current + 1) + ' / ' + photos.length;
+    });
+    const image = viewer.open ? $('large') : $('slide');
+    if (image.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      image.animate([{opacity:.55},{opacity:1}], {duration:250});
+    }
+  }
+  function initGallery() {
+    document.querySelectorAll('.pager').forEach(node => {
+      const counter = el('span');
+      counter.setAttribute('aria-live', 'polite');
+      const move = delta => {
+        const b = button('', () => slideTo(current + delta), '');
+        b.setAttribute('aria-label', delta < 0 ? '이전 사진' : '다음 사진');
+        b.append(icon('next'));
+        return b;
+      };
+      node.append(move(-1), counter, move(1));
+    });
+    for (const node of [$('open-photo'), $('large')]) {
+      let start, suppress = false;
+      node.addEventListener('pointerdown', e => {
+        suppress = false;
+        if (!e.isPrimary) { start = null; return; }
+        start = {x:e.clientX, y:e.clientY};
+        node.setPointerCapture(e.pointerId);
+      });
+      node.addEventListener('pointercancel', () => { start = null; });
+      node.addEventListener('pointerup', e => {
+        if (!start) return;
+        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          suppress = true;
+          slideTo(current + (dx > 0 ? -1 : 1));
+        }
+        start = null;
+      });
+      node.addEventListener('click', e => {
+        if (node === $('open-photo') && (!suppress || !e.detail)) {
+          picture($('large'), photos[current]);
+          viewer.showModal();
+        }
+        suppress = false;
+      });
+    }
+    document.addEventListener('keydown', e => {
+      if (!viewer.open && !$('gallery').contains(document.activeElement)) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        slideTo(current + (e.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+  }
+
+  function contacts(person, role) {
+    return [[role, person.name, person.phone], ['아버지', person.father, person.fatherPhone],
+      ['어머니', person.mother, person.motherPhone]].filter(([, , phone]) => phone?.trim());
+  }
+  function contactRow([role, name, phone]) {
+    const row = el('div', '', 'record');
+    const info = el('div', [role,name].filter(Boolean).join(' '));
+    info.append(el('small', phone));
+    row.append(info);
+    const digits = phone.replace(/[^\d+]/g, '');
+    if (!/^\+?\d{7,15}$/.test(digits) || /00000000$/.test(digits)) {
+      row.append(el('small', '예시 번호'));
+    } else {
+      for (const [protocol, label, symbol] of [['tel','전화','call'],['sms','문자','chat']]) {
+        const a = el('a', label, 'action');
+        a.prepend(icon(symbol));
+        a.setAttribute('aria-label', role + ' ' + name + ' ' + label);
+        a.href = protocol + ':' + digits;
+        row.append(a);
+      }
+    }
+    return row;
+  }
+  function accountRow(account) {
+    const row = el('div', '', 'record');
+    const detail = el('div', [account.bank, account.holder].filter(Boolean).join(' · '));
+    detail.append(el('small', account.number));
+    row.append(detail, button('복사', () => copy(account.number.replace(/[-\s]/g, ''), '계좌번호')));
+    return row;
+  }
+  function renderFamilies() {
+    $('family').replaceChildren();
+    for (const [key, role] of sides) {
+      const person = data[key];
+      const family = el('div');
+      const parents = [person.father, person.mother].filter(Boolean).join(' · ');
+      if (parents) family.append(parents, el('small', '의 ' + person.relation));
+      else family.append(el('small', role));
+      family.append(el('strong', person.name));
+      $('family').append(family);
+    }
+    for (const group of ['contact','gift']) {
+      const contact = group === 'contact';
+      const list = $(group).querySelector('.sides');
+      list.replaceChildren();
+      for (const [key, role] of sides) {
+        const person = data[key];
+        const records = contact ? contacts(person, role) : person.accounts.filter(a => a.number.trim());
+        if (!records.length) continue;
+        const title = role + ' ' + person.name + ' 측';
+        const item = el('div');
+        item.append(el('span', title), button(contact ? '연락처 보기' : '마음 전하실 곳', () => {
+          openSheet(title + (contact ? ' 연락처' : ' 계좌'), ...records.map(contact ? contactRow : accountRow));
+          if (!contact && records.some(a => /^0+$/.test(a.number.replace(/\D/g, '')))) {
+            body.append(el('p', '0으로만 된 번호는 예시 계좌입니다.'));
+          }
+        }));
+        list.append(item);
+      }
+      $(group).hidden = !list.childElementCount;
+    }
+  }
+  function render(config) {
+    data = config;
+    photos = data.photos.filter(p => p.file);
+    document.title = data.groom.name + ' · ' + data.bride.name + ' | ' + data.title;
+    for (const [key] of sides) $(key + '-en').textContent = data[key].english || data[key].name;
+    $('greeting').textContent = data.title;
+    $('message').textContent = data.message;
+    $('thanks').textContent = data.closing;
+    $('hall').textContent = data.venue;
+    $('address').textContent = data.address;
+    $('directions').textContent = data.directions;
+    $('copy-place').hidden = !data.address;
+    const link = /^https:\/\//i.test(data.mapUrl) ? data.mapUrl :
+      data.address ? 'https://map.naver.com/p/search/' + encodeURIComponent(data.address) : '';
+    $('map').hidden = !link;
+    $('map').href = link;
+    $('venue').hidden = !(data.venue || data.address || data.directions || link);
+    $('gallery').hidden = $('cover').parentElement.hidden = $('ending').hidden = !photos.length;
+    picture($('cover'), photos.find(p => p.file === data.cover) || photos[0]);
+    picture($('ending'), photos.find(p => p.file === data.ending) || photos.at(-1));
+    slideTo(0);
+    renderFamilies();
+    setDate();
+  }
+
+  $('save-date').onclick = calendarFile;
+  $('copy-place').onclick = () => copy(data.address, '주소');
+  $('copy-url').onclick = () => copy(url, '청첩장 주소');
+  $('show-qr').onclick = () => {
+    const image = el('img');
+    image.src = 'assets/invitation-qr.png';
+    image.alt = '청첩장 주소 QR 코드';
+    const download = el('a', 'QR 코드 저장', 'action');
+    download.href = image.src;
+    download.download = 'invitation-qr.png';
+    openSheet('청첩장 QR 코드', image, el('p', '카메라로 스캔하면 청첩장이 열립니다.'), download);
+  };
+  $('share-card').onclick = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({title:document.title, text:data.groom.name + ' · ' + data.bride.name + '의 결혼식에 초대합니다.', url});
+        return;
+      } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    openSheet('청첩장 공유하기', el('p', '주소를 복사해 카카오톡이나 문자로 보내 주세요.'),
+      button('주소 복사', () => copy(url, '청첩장 주소')));
+  };
+  for (const dialog of [sheet, viewer]) {
+    dialog.querySelector('.dismiss').onclick = () => dialog.close();
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+    });
+  }
+  initGallery();
+  render(window.WEDDING);
+  setInterval(countDays, 60000);
+  document.addEventListener('visibilitychange', countDays);
+  if (preview) {
+    window.addEventListener('message', e => {
+      if (e.origin === location.origin && e.source === window.parent && e.data?.type === 'invitation-preview') {
+        render(e.data.value);
+        const dest = $(e.data.scrollTo);
+        if (dest) dest.scrollIntoView({behavior:'instant',block:'center'});
+      }
+    });
+  } else if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const appear = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('arrive');
+          appear.unobserve(entry.target);
+        }
+      }
+    }, {threshold:.06});
+    document.querySelectorAll('.appear').forEach(node => appear.observe(node));
+  }
+})();
