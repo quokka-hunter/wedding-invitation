@@ -18,7 +18,7 @@
   <!-- invitation-card:end -->
   <link rel="icon" href="assets/bloom.svg" type="image/svg+xml">
   <link rel="preload" href="assets/cormorant.woff?v=2" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/page.css?v=8">
+  <link rel="stylesheet" href="assets/page.css?v=9">
   <script defer src="assets/accounts.js?v=7"></script>
   <script defer src="assets/card.js?v=7"></script>
   <script defer src="assets/start.js?v=9" data-view="guest"></script>
@@ -54,11 +54,10 @@
         <tbody id="month"></tbody>
       </table>
       <button type="button" class="save-date" id="save-date" aria-label="캘린더에 예식일을 종일 일정으로 추가"><svg><use href="#calendar"/></svg>캘린더에 추가</button>
-    </section>
-    <section class="countdown appear" aria-label="예식일까지 남은 날">
-      <img width="36" height="41" src="assets/bloom.svg" alt="">
-      <strong id="days"></strong>
-      <span class="eyebrow" lang="en" id="count-label"></span>
+      <div class="countdown appear" role="group" aria-label="예식일까지 남은 날">
+        <strong id="days"></strong>
+        <span class="eyebrow" lang="en" id="count-label"></span>
+      </div>
     </section>
     <section id="gallery" class="gallery" aria-label="웨딩 사진">
       <h2 lang="en">Gallery</h2>
@@ -79,7 +78,7 @@
       </div>
       <p id="directions"></p>
     </section>
-    <section class="contact" id="contact" hidden>
+    <section class="contact tint" id="contact" hidden>
       <svg class="section-icon"><use href="#call"/></svg>
       <h2>연락처</h2>
       <div class="sides"></div>
