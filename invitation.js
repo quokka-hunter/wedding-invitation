@@ -59,21 +59,16 @@ window.WEDDING = {
   "closing": "부부로서 첫발을 내딛는 저희를\n따뜻하게 축복해 주시면 감사하겠습니다.",
   "photos": [
     {
+      "file": "photo-8ed41cafdd658d644c13a7a84d24f808132d63b5.jpg",
+      "alt": ""
+    },
+    {
       "file": "photo-354fe01ba6da01fe26cb2c81b60f5c179ac0738b.jpg",
       "thumbPosition": "50% 40%",
       "alt": ""
     },
     {
       "file": "photo-698e188a048c9e3ec574b66184a63bb2a8aaf1fa.jpg",
-      "alt": ""
-    },
-    {
-      "file": "photo-dd89edf827bbd5fd0f0cfcf516a522899dee7ead.jpg",
-      "thumbPosition": "50% 5%",
-      "alt": ""
-    },
-    {
-      "file": "photo-520913ffe5f1be8bb26bbbb7529a6d6fe6d5b234.jpg",
       "alt": ""
     },
     {
@@ -92,16 +87,6 @@ window.WEDDING = {
       "alt": ""
     },
     {
-      "file": "photo-e4449e30ee0cb2b8ecc82d37faefae13c5734da4.jpg",
-      "thumbPosition": "50% 10%",
-      "alt": "",
-      "position": "center"
-    },
-    {
-      "file": "photo-143e5b5043651c23a511b718c64c941996a7095e.jpg",
-      "alt": ""
-    },
-    {
       "file": "photo-fce2364c61b7504849c9a116f682cf3e19b77825.jpg",
       "thumbPosition": "50% 5%",
       "alt": ""
@@ -111,7 +96,17 @@ window.WEDDING = {
       "alt": ""
     },
     {
-      "file": "photo-d7e5aef83c1d3becee91c22bd28b1ca0ed8a9bc0.jpg",
+      "file": "photo-e4449e30ee0cb2b8ecc82d37faefae13c5734da4.jpg",
+      "thumbPosition": "50% 10%",
+      "alt": "",
+      "position": "center"
+    },
+    {
+      "file": "photo-520913ffe5f1be8bb26bbbb7529a6d6fe6d5b234.jpg",
+      "alt": ""
+    },
+    {
+      "file": "photo-6afa8303d6711670ff32c9eeb4fa6eba85a1f477.jpg",
       "alt": ""
     },
     {
@@ -132,8 +127,8 @@ window.WEDDING = {
   "ending": "ending-source-3dda215afe7c25789f6b3d8ab62a1616447073cd.jpg",
   "coverCrop": {
     "fit": "cover",
-    "x": 40.1,
-    "y": 72.1,
+    "x": 37,
+    "y": 69,
     "zoom": 1.47
   },
   "endingCrop": {
