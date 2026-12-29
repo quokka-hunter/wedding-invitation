@@ -45,7 +45,7 @@
   function update(jump = '', photoIndex) {
     if (publisher.containsToken(draft)) return;
     if (jump) activeTarget = jump;
-    const value = {...draft, date:draft.date || window.WEDDING.date};
+    const value = {...draft, previewURLs:frames.previewURLs(), date:draft.date || window.WEDDING.date};
     preview.contentWindow.postMessage({type:'invitation-preview', value, scrollTo:jump, photoIndex},
       location.protocol === 'file:' ? '*' : location.origin);
   }
@@ -56,9 +56,9 @@
   }
   function cropChanged(kind) {
     markDirty();
-    if (kind === 'cover') {
-      activeTarget = 'cover';
-      preview.contentWindow.postMessage({type:'cover-crop', value:draft.coverCrop},
+    if (kind === 'cover' || kind === 'ending') {
+      activeTarget = kind;
+      preview.contentWindow.postMessage({type:'photo-crop', kind, value:draft[kind+'Crop']},
         location.protocol === 'file:' ? '*' : location.origin);
     }
   }
@@ -177,9 +177,7 @@
   function remove(photo) {
     const photos = draft.photos;
     photos.splice(photos.indexOf(photo), 1);
-    frames.replace(photo.file);
     release(photo);
-    if (draft.ending === photo.file) draft.ending = photos.at(-1)?.file || '';
   }
   function selectPhotos(photo) {
     replace = photo;
@@ -192,7 +190,6 @@
       samples.every(file => draft.photos.some(p => p.file === file));
   }
   function renderPhotos() {
-    frames.refresh();
     $('sample-warning').hidden = !hasSamples();
     const photos = draft.photos;
     $('photos').replaceChildren();
@@ -204,19 +201,6 @@
       thumb.alt = photo.alt;
       const tools = node('div','','photo-info');
       const row = node('div','','row');
-      const pick = (key, label, jump) => {
-        const btn = action(label, () => {
-          if (key === 'cover') {
-            frames.setCover(photo.file);
-            $('cover-settings').open = true;
-            $('cover-settings').scrollIntoView({block:'start'});
-          } else draft[key] = photo.file;
-          renderPhotos();
-          changed(jump);
-        });
-        btn.setAttribute('aria-pressed', String(draft[key] === photo.file));
-        return btn;
-      };
       const move = (by, label) => {
         const btn = action(label, () => {
           photos.splice(i, 1);
@@ -228,19 +212,9 @@
         btn.disabled = !photos[i+by];
         return btn;
       };
-      row.append(node('small', (i+1) + '번'), pick('cover','표지','cover'), pick('ending','마지막','ending'),
+      row.append(node('small', (i+1) + '번'),
         move(-1,'↑'), move(1,'↓'));
       const ops = node('div','','row');
-      const position = node('select');
-      position.setAttribute('aria-label', '마지막 사진 자르기 기준');
-      for (const [value,label] of [['center','가운데'],['top','위쪽'],['bottom','아래쪽'],['left','왼쪽'],['right','오른쪽']]) {
-        position.add(new Option(label, value));
-      }
-      position.value = photo.position || 'center';
-      position.oninput = () => {
-        photo.position = position.value;
-      };
-      if (draft.ending === photo.file) ops.append(node('small','맺음말 위치'),position);
       ops.append(action('교체', () => selectPhotos(photo)),
         action('삭제', () => { remove(photo); renderPhotos(); changed('gallery'); }, 'remove'));
       const desc = field('사진 설명',photo,'alt');
@@ -313,18 +287,11 @@
     }
     if (previous) {
       const next = additions[0];
-      frames.replace(previous.file,next.file);
-      if (draft.ending === previous.file) draft.ending = next.file;
       photos.splice(photos.indexOf(previous),1,next);
       release(previous);
     } else {
-      if (isSample) photos.splice(0).forEach(photo => { frames.replace(photo.file); release(photo); });
-      const firstBatch = !photos.length;
+      if (isSample) photos.splice(0).forEach(release);
       photos.push(...additions);
-      if (firstBatch) {
-        frames.setCover(photos[0].file);
-        draft.ending = photos.at(-1).file;
-      }
     }
     $('photo-status').textContent = isSample ? '예시 사진을 모두 새 사진으로 바꿨습니다.' : '';
     renderPhotos();
@@ -355,37 +322,27 @@
     const files = [];
     const data = JSON.parse(JSON.stringify(draft));
     const media = frames.output();
-    {
-      // Keep backup paths independent of the original list when the cover changes.
-      const renamed = new Map();
-      let i = 0;
-      for (const photo of data.photos) {
-        const name = photo.file === data.cover ? 'cover.jpg' : 'photo-' + String(++i).padStart(2,'0') + '.jpg';
-        let jpg = blobs.get(photo.file);
-        if (!jpg && /\.jpe?g$/i.test(photo.file) && location.protocol !== 'file:') {
-          const response = await fetch(pathFor(photo), {cache:'no-store'});
-          if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) throw Error('Photo unavailable');
-          jpg = await response.blob();
-        }
-        if (!jpg) jpg = await photoJpeg(pathFor(photo));
-        renamed.set(photo.file, name);
-        files.push(['photos/' + name, jpg]);
-      }
-      data.cover = renamed.get(data.cover);
-      data.ending = renamed.get(data.ending);
-      data.share.photo = renamed.get(data.share.photo) || '';
-      data.photos.forEach(p => { p.file = renamed.get(p.file); delete p.preview; });
-    }
     data.share.version = Date.now().toString(36);
-    if (data.share.custom) {
-      let original = media.original;
-      if (!original) {
-        const response = await fetch(pathFor({file:data.share.custom}),{cache:'no-store'});
+    async function addPhoto(file, name, blob) {
+      const url = pathFor({file});
+      if (!blob && /\.jpe?g$/i.test(file) && location.protocol !== 'file:') {
+        const response = await fetch(url, {cache:'no-store'});
         if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) throw Error('Photo unavailable');
-        original = await response.blob();
+        blob = await response.blob();
       }
-      data.share.custom = 'share-source-' + data.share.version + '.jpg';
-      files.push(['photos/' + data.share.custom, original]);
+      files.push(['photos/' + name, blob || await photoJpeg(url)]);
+      return name;
+    }
+    for (const [i,photo] of data.photos.entries()) {
+      const name = 'photo-' + String(i+1).padStart(2,'0') + '.jpg';
+      photo.file = await addPhoto(photo.file,name,blobs.get(photo.file));
+      delete photo.preview;
+    }
+    for (const kind of ['cover','ending','share']) {
+      const owner = kind === 'share' ? data.share : data;
+      const key = kind === 'share' ? 'custom' : kind;
+      const name = kind + '-source-' + data.share.version + '.jpg';
+      owner[key] = await addPhoto(owner[key],name,media.uploads.get(kind));
     }
     data.share.image = 'share-' + data.share.version + '.jpg';
     files.push(['photos/' + data.share.image,await media.thumbnail()]);
@@ -407,7 +364,10 @@
   form.onsubmit = event => event.preventDefault();
   function validDraft() {
     if (busy || !form.reportValidity()) return false;
-    if (!draft.photos.length) { status('표지에 사용할 사진을 한 장 이상 선택해 주세요.'); return false; }
+    if (!draft.cover || !draft.share.custom || !draft.ending) {
+      status('표지, 카카오톡 공유, 마지막 사진을 모두 올려 주세요.');
+      return false;
+    }
     if (!draft.groom.name || !draft.bride.name || !draft.title || !draft.message) {
       status('이름과 초대 글을 확인해 주세요.');
       return false;
@@ -440,7 +400,7 @@
     if (e.target.type === 'file') return;
     const name = e.target.name;
     if (['name','father','mother'].includes(e.target.dataset.prop)) renderAccounts();
-    const jump = e.target.dataset.prop === 'name' ? 'letter' : e.target.getAttribute('aria-label') === '마지막 사진 자르기 기준' || name === 'closing' ? 'ending' : name === 'date' ? 'month' :
+    const jump = e.target.dataset.prop === 'name' ? 'letter' : name === 'closing' ? 'ending' : name === 'date' ? 'month' :
       e.target.closest('details')?.dataset.jump;
     const card = e.target.closest('.photo');
     changed(jump, card ? Number(card.dataset.index) : undefined);
@@ -466,7 +426,7 @@
     if (dirty) { event.preventDefault(); event.returnValue = ''; }
   });
   preview.onload = () => update('cover');
-  const frames = window.makeFrameEditor({draft,blobs,pathFor,changed,cropChanged,renderPhotos,photoJpeg,setBusy,status});
+  const frames = window.makeFrameEditor({draft,pathFor,changed,cropChanged,photoJpeg,setBusy,status});
   window.connectWeddingEditor({
     status, setBusy, validDraft,
     publish: (client, progress) => client.publish(published, draft, blobs, progress, frames.output()),
@@ -476,9 +436,8 @@
         draft.photos.forEach((p,i) => { p.file = published.photos[i].file; });
         draft.cover = published.cover;
         draft.ending = published.ending;
-        draft.share = JSON.parse(JSON.stringify(published.share));
+        frames.saved(JSON.parse(JSON.stringify(published.share)));
         blobs.clear();
-        frames.refresh();
       }
       dirty = false;
     }

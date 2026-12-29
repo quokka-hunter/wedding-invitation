@@ -7,7 +7,7 @@
   const once = n => Math.round(n*10)/10;
 
   function frame(kind,view,onChange) {
-    const title = kind === 'cover' ? '표지' : '공유';
+    const title = labels[kind];
     const box = $(kind + '-frame'), img = box.querySelector('img');
     const tools = $(kind + '-controls');
     tools.append($('crop-tools').content.cloneNode(true));
@@ -32,7 +32,7 @@
       onChange(kind);
     }
     for (const b of modes) b.onclick = () => change({fit:b.dataset.fit,x:50,y:50,zoom:1});
-    tools.querySelector('.reset-frame').onclick = () => change(kind === 'cover' ? defaultCover() : defaultShare());
+    tools.querySelector('.reset-frame').onclick = () => change(defaultView(kind));
     zoom.oninput = e => {
       e.stopPropagation();
       change({zoom:Number(zoom.value)/100});
@@ -74,24 +74,27 @@
     };
   }
 
-  window.makeFrameEditor = ({draft, blobs, pathFor, changed, cropChanged, renderPhotos, photoJpeg, setBusy, status}) => {
-    const coverPhoto = () => draft.photos.find(p => p.file === draft.cover) || draft.photos[0];
+  const labels = {cover:'표지', share:'공유', ending:'마지막'};
+  const defaultView = kind => kind === 'cover' ? defaultCover() : kind === 'share' ? defaultShare() : card.crop();
+  window.makeFrameEditor = ({draft,pathFor,changed,cropChanged,photoJpeg,setBusy,status}) => {
+    // Pin legacy selections once, before any gallery edits.
     const oldFocus = {top:{y:0},bottom:{y:100},left:{x:0},right:{x:100},center:{y:50}};
-    draft.coverCrop = card.crop(draft.coverCrop || oldFocus[coverPhoto()?.position] || defaultCover());
-    draft.share = {photo:'', custom:'', title:'', description:'', ...draft.share};
-    // Pin the former default once when opening an older invitation.
-    if (!draft.share.photo && !draft.share.custom) draft.share.photo = coverPhoto()?.file || '';
+    for (const kind of ['cover','ending']) {
+      const photo = draft.photos.find(p => p.file === draft[kind]);
+      draft[kind+'Crop'] = card.crop(draft[kind+'Crop'] || oldFocus[photo?.position] || defaultView(kind));
+    }
+    draft.share = {title:'',description:'',...draft.share};
+    draft.share.custom = card.source(draft) || draft.cover || '';
+    draft.share.photo = '';
     draft.share.crop = card.crop(draft.share.crop || defaultShare());
-    let extra = null, picking;
-    const previewCover = frame('cover', () => draft.coverCrop, cropChanged);
-    const previewShare = frame('share', () => draft.share.crop, cropChanged);
-    const picker = $('picker');
+    const uploads = new Map(), urls = new Map();
+    const source = kind => kind === 'share' ? draft.share.custom : draft[kind];
+    const src = kind => urls.get(kind) || (source(kind) && pathFor({file:source(kind)}));
     const title = $('share-title'), description = $('share-description');
     title.value = draft.share.title;
     description.value = draft.share.description;
     title.oninput = () => { draft.share.title = title.value.trim(); };
     description.oninput = () => { draft.share.description = description.value.trim(); };
-
     function renderText() {
       const model = {...draft, date:draft.date || window.WEDDING.date};
       const auto = card.defaults(model), copy = card.copy(model);
@@ -100,98 +103,56 @@
       $('card-title').textContent = copy.title;
       $('card-description').textContent = copy.description;
     }
-    function shareSource() {
-      if (draft.share.custom) return extra?.url || pathFor({file:draft.share.custom});
-      const p = draft.photos.find(p => p.file === draft.share.photo);
-      return p && pathFor(p);
-    }
+    const previews = {};
     function refresh() {
-      const p = coverPhoto();
-      const label = name => '웨딩 사진 ' + (draft.photos.findIndex(x => x.file === name)+1) + '번';
-      $('cover-source').textContent = p ? label(p.file) : '웨딩 사진을 추가해 주세요.';
-      $('share-source').textContent = draft.share.custom ? '공유 전용 사진' :
-        draft.share.photo ? label(draft.share.photo) : '공유 사진을 선택해 주세요.';
-      previewCover(p && pathFor(p));
-      previewShare(shareSource());
+      for (const kind of Object.keys(labels)) {
+        $(kind+'-source').textContent = uploads.has(kind) ? '새 사진 선택됨' : source(kind) ? '현재 사진' : '사진을 올려 주세요';
+        previews[kind](src(kind));
+      }
       renderText();
     }
-    function setCover(name) {
-      if (name === draft.cover) return;
-      draft.cover = name;
-      draft.coverCrop = defaultCover();
-    }
-    function selectShare(name,upload = null) {
-      if (!upload && !draft.share.custom && draft.share.photo === name) return;
-      if (extra) URL.revokeObjectURL(extra.url);
-      extra = upload;
-      draft.share.custom = extra ? 'new-share.jpg' : '';
-      draft.share.photo = name;
-      draft.share.crop = defaultShare();
-    }
-    function replace(oldName,newName) {
-      if (oldName === draft.cover) setCover(newName || draft.photos[0]?.file || '');
-      if (oldName === draft.share.photo) {
-        // Keep the original and its crop even when the gallery slot is replaced or removed.
-        const blob = blobs.get(oldName);
-        extra = blob ? {blob, url:URL.createObjectURL(blob)} : null;
-        draft.share.custom = blob ? 'new-share.jpg' : oldName;
-        draft.share.photo = '';
-      }
-    }
-    function showPicker(kind) {
-      picking = kind;
-      const cover = kind === 'cover';
-      $('picker-title').textContent = cover ? '표지 사진 선택' : '공유 사진 선택';
-      $('share-options').hidden = cover;
-      const selection = cover ? draft.cover : card.source(draft);
-      const grid = $('photo-grid');
-      grid.replaceChildren();
-      draft.photos.forEach((p,i) => {
-        const button = document.createElement('button'), img = document.createElement('img');
-        button.type = 'button';
-        button.setAttribute('aria-pressed',String(selection === p.file));
-        button.setAttribute('aria-label',(i+1) + '번 웨딩 사진 선택');
-        img.alt = '';
-        img.src = pathFor(p);
-        button.append(img,String(i+1));
-        button.onclick = () => {
-          picker.close();
-          if (picking === 'cover') { setCover(p.file); renderPhotos(); changed('cover'); }
-          else { selectShare(p.file); refresh(); changed('sharing'); }
-        };
-        grid.append(button);
-      });
-      if (!draft.photos.length) grid.textContent = '웨딩 사진을 먼저 추가해 주세요.';
-      picker.showModal();
-      picker.scrollTop = 0;
-    }
-    $('pick-cover').onclick = () => showPicker('cover');
-    $('pick-share').onclick = () => showPicker('share');
-    $('close-picker').onclick = () => picker.close();
-    $('upload-share').onclick = () => {
-      picker.close();
-      $('share-upload').value = '';
-      $('share-upload').click();
-    };
-    $('share-upload').onchange = async event => {
-      const file = event.target.files[0];
-      if (!file) return;
-      setBusy(true);
-      try {
-        if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) throw Error();
-        const blob = await photoJpeg(file);
-        selectShare('',{blob,url:URL.createObjectURL(blob)});
-        refresh();
-        changed('sharing');
-      } catch { status('공유 사진을 읽을 수 없습니다. JPG, PNG, WebP 사진을 선택해 주세요.'); }
-      finally { setBusy(false); }
-    };
-    function output() {
-      return {
-        original:draft.share.custom === 'new-share.jpg' ? extra?.blob : null,
-        thumbnail:() => window.cardOutput.jpeg(shareSource(),draft.share.crop)
+    for (const kind of Object.keys(labels)) {
+      const owner = kind === 'share' ? draft.share : draft;
+      const cropKey = kind === 'share' ? 'crop' : kind+'Crop';
+      const fileKey = kind === 'share' ? 'custom' : kind;
+      previews[kind] = frame(kind, () => owner[cropKey], cropChanged);
+      const input = $(kind+'-upload');
+      $('pick-'+kind).onclick = () => {
+        input.value = '';
+        input.click();
+      };
+      input.onchange = async () => {
+        const file = input.files[0];
+        if (!file) return;
+        setBusy(true);
+        try {
+          if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) throw Error();
+          const blob = await photoJpeg(file);
+          const url = URL.createObjectURL(blob);
+          if (urls.has(kind)) URL.revokeObjectURL(urls.get(kind));
+          uploads.set(kind,blob);
+          urls.set(kind,url);
+          owner[fileKey] = 'new-' + kind + '.jpg';
+          owner[cropKey] = defaultView(kind);
+          refresh();
+          changed(kind === 'share' ? 'sharing' : kind);
+          status(labels[kind] + ' 사진을 선택했습니다. 반영하기를 누르면 공개됩니다.');
+        } catch {
+          status(labels[kind] + ' 사진을 읽을 수 없습니다. JPG, PNG, WebP 사진을 선택해 주세요.');
+        } finally { setBusy(false); }
       };
     }
-    return {refresh,renderText,setCover,replace,output};
+    refresh();
+    return {
+      renderText,
+      previewURLs: () => ({cover:urls.get('cover'), ending:urls.get('ending')}),
+      output: () => ({uploads, thumbnail:() => window.cardOutput.jpeg(src('share'),draft.share.crop)}),
+      saved(share) {
+        // Keep local previews until Pages has served the new files.
+        Object.assign(draft.share,share);
+        uploads.clear();
+        refresh();
+      }
+    };
   };
 })();

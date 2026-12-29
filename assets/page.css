@@ -159,7 +159,8 @@ td.wedding span{
 #share-kakao svg{width:36px;height:36px;fill:#321e1e;stroke:none}
 #share-kakao text{fill:#fee500;font:bold 9px Arial,sans-serif;letter-spacing:-.35px}
 #share-kakao:hover span{background:#f6da00}
-.closing{position:relative;z-index:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;color:white;min-height:490px;aspect-ratio:2/3;width:100%;padding:9% 16px max(13%,env(safe-area-inset-bottom));background:#867269}
+.closing{position:relative;overflow:hidden;z-index:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;color:white;min-height:490px;aspect-ratio:2/3;width:100%;padding:9% 16px max(13%,env(safe-area-inset-bottom));background:white}
+.closing:has(#ending[hidden]){background:#867269}
 .closing img,.closing::before{position:absolute;inset:0;z-index:-2}
 .closing::before{content:"";z-index:-1;background:linear-gradient(#36191a80,#4d30300a 32%,#30142408 59%,#36191ad9)}
 .closing::after{content:"";position:absolute;inset:2.5% 3.75%;border:1px solid #f9e7da;border-radius:7px;pointer-events:none}

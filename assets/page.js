@@ -181,7 +181,8 @@
     const src = photo.preview || 'photos/' + encodeURIComponent(photo.file);
     if (img.getAttribute('src') !== src) img.src = src;
     img.alt = photo.alt || '웨딩 사진';
-    if (img.id === 'cover' && data.coverCrop) window.weddingCard.place(img,data.coverCrop);
+    const crop = data[img.id+'Crop'];
+    if (crop) window.weddingCard.place(img,crop);
     else img.style.objectPosition = img.id === 'ending' ? (photo.position || 'center') : position;
   }
 
@@ -368,9 +369,16 @@
     $('map').hidden = !link;
     $('map').href = link;
     $('venue').hidden = !(data.venue || data.address || data.directions || link);
-    $('gallery').hidden = $('cover').parentElement.hidden = $('ending').hidden = !photos.length;
-    picture($('cover'), photos.find(p => p.file === data.cover) || photos[0]);
-    picture($('ending'), photos.find(p => p.file === data.ending) || photos.at(-1));
+    $('gallery').hidden = !photos.length;
+    for (const kind of ['cover','ending']) {
+      const file = data[kind];
+      const img = $(kind);
+      (kind === 'cover' ? img.parentElement : img).hidden = !file;
+      if (file) {
+        const legacy = photos.find(p => p.file === file);
+        picture(img,{file, alt:legacy?.alt, position:legacy?.position, preview:preview && data.previewURLs?.[kind]});
+      }
+    }
     renderGallery();
     renderFamilies();
     setDate();
@@ -409,9 +417,10 @@
   if (preview) {
     window.addEventListener('message', e => {
       if (e.origin !== location.origin || e.source !== window.parent) return;
-      if (e.data?.type === 'cover-crop') {
-        data.coverCrop = e.data.value;
-        window.weddingCard.place($('cover'),data.coverCrop);
+      if (e.data?.type === 'photo-crop' && ['cover','ending'].includes(e.data.kind)) {
+        const kind = e.data.kind;
+        data[kind+'Crop'] = e.data.value;
+        window.weddingCard.place($(kind),e.data.value);
       } else if (e.data?.type === 'invitation-preview') {
         const index = e.data.photoIndex;
         const inspect = e.data.scrollTo === 'gallery' && Number.isInteger(index) && index >= 0 && index < e.data.value.photos.length;

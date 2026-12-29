@@ -102,7 +102,7 @@
       const data = clone(draft);
       for (const photo of data.photos) delete photo.preview;
       if (containsToken(data)) throw new PublishError('secret','공개할 내용에서 GitHub 토큰을 지워 주세요.');
-      if (same(data,base) && !blobs.size) return null;
+      if (same(data,base) && !blobs.size && !assets.uploads.size) return null;
       progress('GitHub의 최신 내용 확인 중');
       const current = await read();
       if (!same(current.data, base)) throw conflict();
@@ -114,51 +114,50 @@
       const upload = async blob => id((await request('/git/blobs', {
         encoding:'base64',content:await base64(blob)
       })).sha);
-      // Reuse existing Git blobs when reordering or changing the cover. Content-addressed
-      // names keep previously cached images from replacing a new photo after publication.
-      const renamed = new Map();
+      // Persist the three dedicated originals separately from the gallery, even
+      // when the same JPEG is used in more than one place.
       const kept = new Set();
+      const labels = {cover:'표지', ending:'마지막', share:'카카오톡 공유'};
+      for (const kind of Object.keys(labels)) {
+        const owner = kind === 'share' ? data.share : data;
+        const key = kind === 'share' ? 'custom' : kind;
+        const name = owner[key];
+        const blob = assets.uploads.get(kind);
+        if (blob) progress(labels[kind] + ' 사진 저장 중');
+        const sha = blob ? await upload(blob) : id(files.get(photoPath(name)));
+        if (blob || base.photos.some(p => p.file === name)) {
+          owner[key] = kind + '-source-' + sha + '.jpg';
+          add(photoPath(owner[key]),sha);
+        }
+        kept.add(photoPath(owner[key]));
+        if (kind === 'cover') add('photos/cover.jpg',sha);
+      }
+
       let count = 0;
       for (const photo of data.photos) {
         const name = photo.file;
         const blob = blobs.get(name);
-        const path = photoPath(name);
         let sha;
         if (blob) {
-          progress('사진 올리는 중 · ' + (++count) + ' / ' + blobs.size);
+          progress('갤러리 사진 올리는 중 · ' + (++count) + ' / ' + blobs.size);
           sha = await upload(blob);
         } else {
-          sha = id(files.get(path));
+          sha = id(files.get(photoPath(name)));
         }
-        // Preserve the original when the legacy cover alias is reassigned.
-        if (blob || (name === 'cover.jpg' && name !== data.cover)) {
+        if (blob || name === 'cover.jpg') {
           const stem = 'photo-' + sha;
           let suffix = 1;
           photo.file = stem + '.jpg';
           while (kept.has(photoPath(photo.file)) || draft.photos.some(p => p.file === photo.file)) {
             photo.file = stem + '-' + (++suffix) + '.jpg';
           }
-          add(photoPath(photo.file), sha);
+          add(photoPath(photo.file),sha);
         }
-        if (name === data.cover) add('photos/cover.jpg', sha);
         kept.add(photoPath(photo.file));
-        renamed.set(name, photo.file);
       }
-      data.cover = renamed.get(data.cover);
-      data.ending = renamed.get(data.ending);
-      if (!data.cover || !data.ending) throw unreadable();
       if (data.share) {
         const card = window.weddingCard, out = window.cardOutput;
         const before = base.share || {}, share = data.share;
-        share.photo = renamed.get(share.photo) || '';
-        const detached = share.custom && base.photos.some(p => p.file === share.custom);
-        if (assets?.original || detached) {
-          progress('공유 전용 사진 저장 중');
-          // Keep a saved gallery original before its old path is replaced or removed.
-          const sha = detached ? id(files.get(photoPath(share.custom))) : await upload(assets.original);
-          share.custom = 'share-source-' + sha + '.jpg';
-          add(photoPath(share.custom),sha);
-        } else if (share.custom && !files.has(photoPath(share.custom))) throw unreadable();
         if (!before.image || !files.has(photoPath(before.image)) || !out.samePicture(base,draft)) {
           progress('공유 사진에 선택한 구도 적용 중');
           let jpg;
@@ -168,8 +167,8 @@
           share.image = 'share-' + sha + '.jpg';
           add(photoPath(share.image),sha);
         } else share.image = before.image;
-        for (const old of [before.image, before.custom]) {
-          if (/^share-(?:source-)?[0-9a-f]{40}\.jpg$/.test(old) && old !== share.image && old !== share.custom &&
+        for (const old of [base.cover, base.ending, before.image, before.custom]) {
+          if (/^(?:share-|(?:share|cover|ending)-source-)[0-9a-f]{40}\.jpg$/.test(old) && old !== share.image && old !== share.custom &&
               files.has(photoPath(old)) && !kept.has(photoPath(old))) add(photoPath(old),null);
         }
         // The native Kakao button and pasted URLs must see the same card in one commit.

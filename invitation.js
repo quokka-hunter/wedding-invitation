@@ -144,17 +144,23 @@ window.WEDDING = {
       "alt": ""
     }
   ],
-  "cover": "photo-bed82f32d5196f82217e73fcdf5b1a55bef33210.jpg",
-  "ending": "photo-3dda215afe7c25789f6b3d8ab62a1616447073cd.jpg",
+  "cover": "cover-source-bed82f32d5196f82217e73fcdf5b1a55bef33210.jpg",
+  "ending": "ending-source-3dda215afe7c25789f6b3d8ab62a1616447073cd.jpg",
   "coverCrop": {
     "fit": "cover",
     "x": 48,
     "y": 73.6,
     "zoom": 1.21
   },
+  "endingCrop": {
+    "fit": "cover",
+    "x": 50,
+    "y": 50,
+    "zoom": 1
+  },
   "share": {
-    "photo": "photo-86c88d4c6b2957e4a6de6fb3ec10625b6306ebad.jpg",
-    "custom": "",
+    "photo": "",
+    "custom": "share-source-86c88d4c6b2957e4a6de6fb3ec10625b6306ebad.jpg",
     "title": "영인♥계림 결혼합니다",
     "description": "저희의 첫 걸음을 축복해주세요!",
     "crop": {
