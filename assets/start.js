@@ -4,7 +4,7 @@
   const editor = document.currentScript.dataset.view === 'editor';
   const settings = 'invitation.js' + (location.protocol === 'file:' ? '' : '?v=' + Date.now());
   const files = editor ? ['assets/publish.js?v=7', 'assets/editor.js?v=7']
-    : ['assets/kakao-share.js?v=6', 'assets/page.js?v=10'];
+    : ['assets/kakao-share.js?v=6', 'assets/page.js?v=11'];
   for (const src of [settings, ...files]) {
     const script = document.createElement('script');
     script.async = false;

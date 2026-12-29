@@ -78,9 +78,9 @@ p{white-space:pre-line}
     box-shadow:inset 0 1px 1px #fffbf3;
   }
   .cover:not(.opened) .envelope::after{z-index:2}
-  .cover.opening .flap{animation:unfold .38s ease-in-out both}
-  .cover.opening .envelope{animation:lower-pocket .79s cubic-bezier(.23,.75,.28,1) both}
-  .cover.opening .insert{animation:lift-card .79s cubic-bezier(.23,.75,.28,1) both}
+  .cover.opening .flap{animation:unfold .52s ease-in-out both}
+  .cover.opening .envelope{animation:lower-pocket 1.1s cubic-bezier(.26,.68,.3,1) both}
+  .cover.opening .insert{animation:lift-card 1.1s cubic-bezier(.26,.68,.3,1) both}
   @keyframes unfold{
     from{transform:perspective(850px) rotateX(0)}
     50%{z-index:1}
@@ -123,8 +123,8 @@ td.wedding span{
 .save-date{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--rose);min-height:44px;margin-top:14px}
 .save-date svg{width:17px;height:17px}
 .countdown{margin-top:24px;color:var(--rose)}
-#days{display:flex;align-items:center;justify-content:center;gap:18px;font:400 clamp(58px,19vw,84px)/1.22 Bodoni,serif;letter-spacing:-.04em}
-#days::before,#days::after{content:"";width:16%;height:1px;background:var(--trim)}
+#days{display:grid;grid-template-columns:16% minmax(2.2ch,max-content) 16%;align-items:center;justify-content:center;gap:18px;font:400 clamp(58px,19vw,84px)/1.22 Bodoni,serif;letter-spacing:-.04em}
+#days::before,#days::after{content:"";height:1px;background:var(--trim)}
 #days.today{font-size:44px;letter-spacing:0}
 .countdown .eyebrow{margin-top:11px;font:400 15px/1.4 var(--roman);letter-spacing:.23em;text-indent:.23em;text-transform:uppercase}
 .gallery{padding:38px 5.5% 25px}

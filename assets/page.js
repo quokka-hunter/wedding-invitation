@@ -100,7 +100,7 @@
     const insert = cover.querySelector('.insert');
     insert.addEventListener('animationend', finish, {once:true});
     insert.addEventListener('animationcancel', finish, {once:true});
-    setTimeout(finish, 950);
+    setTimeout(finish, 1350);
   }
 
   let displayedDiff, observer, frame, started = false;
@@ -126,17 +126,16 @@
       if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .25)) return;
       observer.disconnect();
       started = true;
-      let current = 0, next = 0;
+      // Use elapsed time so the animation is equally quick at any refresh rate.
+      const duration = Math.min(1000, 280 + diff * 12);
+      let start, current = 0;
       function step(now) {
-        if (reducedMotion.matches || document.hidden) {
-          days.textContent = diff;
-          return;
-        }
-        // Advance one integer per paint at most and ease into the last few days.
-        if (now >= next) {
-          days.textContent = ++current;
-          const remaining = diff - current;
-          next = now + Math.max(14, 420 / diff, 92 / (1 + remaining));
+        if (start === undefined) start = now;
+        const t = reducedMotion.matches || document.hidden ? 1 : Math.min(1, (now - start) / duration);
+        const value = Math.round(diff * t * (2 - t));
+        if (value !== current) {
+          current = value;
+          days.textContent = value;
         }
         if (current < diff) frame = requestAnimationFrame(step);
       }
