@@ -102,6 +102,10 @@ window.WEDDING = {
       "position": "center"
     },
     {
+      "file": "photo-ff622a21dc0fce0e6e3fff26885ad97e23bd5e7d.jpg",
+      "alt": ""
+    },
+    {
       "file": "photo-520913ffe5f1be8bb26bbbb7529a6d6fe6d5b234.jpg",
       "alt": ""
     },
@@ -111,10 +115,6 @@ window.WEDDING = {
     },
     {
       "file": "photo-6dc1e0e58a6d1ae1f5b4b446db3111c2a271451c.jpg",
-      "alt": ""
-    },
-    {
-      "file": "photo-ff622a21dc0fce0e6e3fff26885ad97e23bd5e7d.jpg",
       "alt": ""
     },
     {
