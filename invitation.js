@@ -71,10 +71,6 @@ window.WEDDING = {
       "alt": ""
     },
     {
-      "file": "photo-14dbc17e29de8d878ad2cd33840911c39b22eab9.jpg",
-      "alt": ""
-    },
-    {
       "file": "photo-ff622a21dc0fce0e6e3fff26885ad97e23bd5e7d.jpg",
       "alt": ""
     },
