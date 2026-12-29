@@ -64,29 +64,7 @@ window.WEDDING = {
       "alt": ""
     },
     {
-      "file": "photo-12386a9a691432937cf2b509d6d5c33959401525.jpg",
-      "alt": ""
-    },
-    {
-      "file": "photo-86c88d4c6b2957e4a6de6fb3ec10625b6306ebad.jpg",
-      "alt": ""
-    },
-    {
-      "file": "photo-5da80d7e5786fca055952e3be4c4d23a7d1b1f49.jpg",
-      "alt": ""
-    },
-    {
-      "file": "photo-9b22fa1df39b76aac4b0e53abef08304fee420c7.jpg",
-      "thumbPosition": "39% 50%",
-      "alt": ""
-    },
-    {
-      "file": "photo-7d9c152a4b670b5329b77925622a0522b1929427.jpg",
-      "thumbPosition": "50% 45%",
-      "alt": ""
-    },
-    {
-      "file": "photo-3645609181d6332e62fb8dce262eda56edf3b372.jpg",
+      "file": "photo-698e188a048c9e3ec574b66184a63bb2a8aaf1fa.jpg",
       "alt": ""
     },
     {
@@ -97,17 +75,6 @@ window.WEDDING = {
     {
       "file": "photo-520913ffe5f1be8bb26bbbb7529a6d6fe6d5b234.jpg",
       "alt": ""
-    },
-    {
-      "file": "photo-bed82f32d5196f82217e73fcdf5b1a55bef33210.jpg",
-      "thumbPosition": "50% 50%",
-      "alt": ""
-    },
-    {
-      "file": "photo-e4449e30ee0cb2b8ecc82d37faefae13c5734da4.jpg",
-      "thumbPosition": "50% 10%",
-      "alt": "",
-      "position": "center"
     },
     {
       "file": "photo-d6b7953c1aa3000aac6df40516be111745d90dd2.jpg",
@@ -125,22 +92,39 @@ window.WEDDING = {
       "alt": ""
     },
     {
+      "file": "photo-e4449e30ee0cb2b8ecc82d37faefae13c5734da4.jpg",
+      "thumbPosition": "50% 10%",
+      "alt": "",
+      "position": "center"
+    },
+    {
+      "file": "photo-143e5b5043651c23a511b718c64c941996a7095e.jpg",
+      "alt": ""
+    },
+    {
       "file": "photo-fce2364c61b7504849c9a116f682cf3e19b77825.jpg",
       "thumbPosition": "50% 5%",
       "alt": ""
     },
     {
-      "file": "photo-352d7f202b5bff9a929179a2bfb6de9b2afe8006.jpg",
-      "thumbPosition": "50% 10%",
+      "file": "photo-ed34d5ec2b31dd83e4d3e4ddf1955f6304b2d565.jpg",
       "alt": ""
     },
     {
-      "file": "photo-c8af57d43ec3cfb6bd2944a41e423407b684b7aa.jpg",
-      "thumbPosition": "50% 16%",
+      "file": "photo-d7e5aef83c1d3becee91c22bd28b1ca0ed8a9bc0.jpg",
       "alt": ""
     },
     {
-      "file": "photo-3dda215afe7c25789f6b3d8ab62a1616447073cd.jpg",
+      "file": "photo-6dc1e0e58a6d1ae1f5b4b446db3111c2a271451c.jpg",
+      "alt": ""
+    },
+    {
+      "file": "photo-c3a9742d6614b1cbdd74ce80ab234c8dcc012990.jpg",
+      "alt": ""
+    },
+    {
+      "file": "photo-7d9c152a4b670b5329b77925622a0522b1929427.jpg",
+      "thumbPosition": "50% 45%",
       "alt": ""
     }
   ],
@@ -148,9 +132,9 @@ window.WEDDING = {
   "ending": "ending-source-3dda215afe7c25789f6b3d8ab62a1616447073cd.jpg",
   "coverCrop": {
     "fit": "cover",
-    "x": 48,
-    "y": 73.6,
-    "zoom": 1.21
+    "x": 40.1,
+    "y": 72.1,
+    "zoom": 1.47
   },
   "endingCrop": {
     "fit": "cover",
@@ -159,17 +143,17 @@ window.WEDDING = {
     "zoom": 1
   },
   "share": {
-    "photo": "",
-    "custom": "share-source-86c88d4c6b2957e4a6de6fb3ec10625b6306ebad.jpg",
     "title": "영인♥계림 결혼합니다",
     "description": "저희의 첫 걸음을 축복해주세요!",
+    "photo": "",
+    "custom": "share-source-86c88d4c6b2957e4a6de6fb3ec10625b6306ebad.jpg",
     "crop": {
       "fit": "contain",
-      "x": 0,
-      "y": 33.6,
-      "zoom": 1.32
+      "x": 100,
+      "y": 44.8,
+      "zoom": 1.34
     },
-    "image": "share-9ec96b2de106ad3927eb3ec1669300daddd79999.jpg",
-    "version": "my7bdx7m"
+    "image": "share-8420c5ad8b9133d2f7dda591c15515e67027b93e.jpg",
+    "version": "my8mor2q"
   }
 };
