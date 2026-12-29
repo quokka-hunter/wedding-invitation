@@ -63,15 +63,20 @@ window.WEDDING = {
       "alt": ""
     },
     {
-      "file": "photo-329da1f0016c90b9f69a21ffd3573b7b4c915fbd.jpg",
-      "alt": ""
-    },
-    {
       "file": "photo-0c7ed93759dbc53fcceb98071a04fb7b01eb1d0e.jpg",
       "alt": ""
     },
     {
       "file": "photo-ff622a21dc0fce0e6e3fff26885ad97e23bd5e7d.jpg",
+      "alt": ""
+    },
+    {
+      "file": "photo-fce2364c61b7504849c9a116f682cf3e19b77825.jpg",
+      "thumbPosition": "50% 5%",
+      "alt": ""
+    },
+    {
+      "file": "photo-ed34d5ec2b31dd83e4d3e4ddf1955f6304b2d565.jpg",
       "alt": ""
     },
     {
@@ -83,15 +88,6 @@ window.WEDDING = {
     {
       "file": "photo-902f57c333bd0876cba776252c62a960e34959aa.jpg",
       "thumbPosition": "68% 50%",
-      "alt": ""
-    },
-    {
-      "file": "photo-fce2364c61b7504849c9a116f682cf3e19b77825.jpg",
-      "thumbPosition": "50% 5%",
-      "alt": ""
-    },
-    {
-      "file": "photo-ed34d5ec2b31dd83e4d3e4ddf1955f6304b2d565.jpg",
       "alt": ""
     },
     {
