@@ -178,7 +178,10 @@
 
   function picture(img, photo, position = 'center') {
     if (!photo) return;
-    const src = photo.preview || 'photos/' + encodeURIComponent(photo.file);
+    // Manual ZIP exports can reuse a numbered file name for a different image.
+    const version = /^photo-\d+\.jpg$/i.test(photo.file) && data.share?.version;
+    const src = photo.preview || 'photos/' + encodeURIComponent(photo.file) +
+      (version ? '?v=' + encodeURIComponent(version) : '');
     if (img.getAttribute('src') !== src) img.src = src;
     img.alt = photo.alt || '웨딩 사진';
     const crop = data[img.id+'Crop'];
@@ -348,7 +351,7 @@
       }
       $(group).hidden = !list.childElementCount;
     }
-    if (preview && sheet.open && activeFamily) {
+    if (sheet.open && activeFamily) {
       showFamily(activeFamily.key, activeFamily.role, activeFamily.group);
     }
   }
@@ -412,6 +415,7 @@
   initGallery();
   render(window.WEDDING);
   openEnvelope();
+  if (!preview) window.watchInvitation?.(render);
   setInterval(countDays, 60000);
   document.addEventListener('visibilitychange', countDays);
   if (preview) {

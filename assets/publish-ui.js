@@ -117,8 +117,13 @@
       const live = await publisher.waitForPage(result, check.signal);
       if (check.signal.aborted) return;
       watcher = null;
+      if (live) {
+        // Notify other tabs without persisting any draft, photo or credential.
+        try { localStorage.setItem('wedding-invitation:deployed', String(Date.now())); }
+        catch { /* Guest tabs also recheck on resume and while visible. */ }
+      }
       const title = live ? '청첩장에 반영됐습니다' : 'GitHub 저장 완료 · 배포 확인 대기';
-      const note = live ? '공개된 청첩장에서 방금 저장한 내용을 확인했습니다.' :
+      const note = live ? '기존 링크에서도 최신 사진과 글을 볼 수 있습니다. 이미 보낸 카카오톡 메시지의 미리보기는 그대로 남을 수 있습니다.' :
         '아직 새 버전을 확인하지 못했습니다. 잠시 후 청첩장을 열거나 GitHub Actions에서 배포 상태를 확인하세요.';
       display(live ? 'success' : 'waiting', title, note, commit);
       status(title);
