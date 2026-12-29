@@ -156,12 +156,7 @@ td.wedding span{
 .sides,.share-options{display:flex;align-items:start;justify-content:center;margin-top:27px;gap:6%}
 .sides>div{width:42%;max-width:164px;display:grid;gap:12px;justify-items:center;font-size:clamp(14px,3.75vw,16px)}
 .action{display:inline-flex;align-items:center;justify-content:center;min-height:45px;min-width:110px;padding:8px 18px;font-size:14px;color:#804147;background:#fcf5f5;border:1px solid var(--line);border-radius:5px}
-.sides .action{
-  width:100%;max-width:152px;padding-inline:5px;border-radius:99px;
-  color:#853e50;border:1px solid #edc9ca;
-  background:linear-gradient(#fbe7e6,#f3d8d8 60%,#efced0);
-  box-shadow:inset 0 1px 1px #fffaf6,0 2px 0 #deb2b6,0 5px 10px #853e5024;
-}
+.sides .action{width:100%;max-width:152px;padding-inline:5px;background:#f3d8d8;border:0;border-radius:99px;color:var(--rose)}
 .share-options{gap:7%;margin-top:30px}
 .share-options button{font-size:14px;min-width:72px;display:grid;justify-items:center;gap:11px}
 .share-options span{display:grid;place-items:center;width:52px;height:52px;background:var(--petal);border-radius:50%}
@@ -209,22 +204,12 @@ dialog::backdrop{background:rgba(32,21,21,.54)}
 .pager svg,#viewer .dismiss svg{width:25px;height:25px;stroke-width:1.2}
 .notice{position:fixed;display:block;bottom:9%;left:50%;transform:translateX(-50%);background:#493a3a;color:white;max-width:85vw;width:max-content;border-radius:9px;font:14px/1.7 system-ui,sans-serif;padding:11px 20px;z-index:5;pointer-events:none}
 .notice:empty{display:none}
-@media(hover:hover){
-  .action:hover,.pager button:hover,.share-options button:hover span,.record a:hover{background:#f4e0e2}
-  .sides .action:hover{background:linear-gradient(#ffedec,#f3d8d8);box-shadow:inset 0 1px 1px white,0 2px 0 #deb2b6,0 6px 13px #853e5033}
-  .picture:hover img{filter:brightness(.97)}
-}
-.sides .action:active{
-  background:linear-gradient(#efcbcd,#f7dede);
-  box-shadow:inset 0 2px 4px #853e5029,0 1px 2px #853e501a;
-}
+@media(hover:hover){.action:hover,.pager button:hover,.share-options button:hover span,.record a:hover{background:#f4e0e2}.picture:hover img{filter:brightness(.97)}}
 @media(prefers-reduced-motion:no-preference){
   .arrive{animation:arrive .72s ease-out both}
   @keyframes arrive{from{opacity:.18;transform:translateY(12px)}to{opacity:1;transform:none}}
   #sheet[open]{animation:arrive .24s ease-out}
   button,.action,.share-options span{transition:background-color .2s}
-  .sides .action{transition:box-shadow .14s ease,transform .14s ease}
-  .sides .action:active{transform:translateY(2px);transition-duration:.06s}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
 @media(max-width:350px){.share-options{gap:4%}#sheet{padding-inline:16px}.record .action{min-width:46px}.record a svg{display:none}}
