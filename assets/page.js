@@ -62,7 +62,7 @@
     eventDay = Date.UTC(year, month - 1, day);
     const weekday = new Date(eventDay).getUTCDay();
     const date = [year, pad(month), pad(day)];
-    $('cover-date').textContent = date.join('.');
+    $('cover-date').textContent = date.join('. ');
     $('wedding-day').textContent = date.join('. ') + '. ' + ['SUN','MON','TUE','WED','THU','FRI','SAT'][weekday];
     $('cover-date').dateTime = $('wedding-day').dateTime = data.date;
     const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
@@ -87,14 +87,62 @@
     countDays();
   }
 
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const cover = document.querySelector('.cover');
+  function openEnvelope() {
+    const finish = () => {
+      cover.classList.remove('opening');
+      cover.classList.add('opened');
+    };
+    if (preview || reducedMotion.matches || window.scrollY > 0) return finish();
+    // Start as soon as the names and photo URL are set. Never wait for load.
+    cover.classList.add('opening');
+    const insert = cover.querySelector('.insert');
+    insert.addEventListener('animationend', finish, {once:true});
+    insert.addEventListener('animationcancel', finish, {once:true});
+    setTimeout(finish, 950);
+  }
+
+  let displayedDiff, observer, frame, started = false;
   function countDays() {
     // Count civil dates in Korea, even when guests open the invitation abroad.
     const today = Math.floor((Date.now() + 9 * 3600000) / ONE_DAY);
     const diff = eventDay / ONE_DAY - today;
-    $('days').classList.toggle('today', diff === 0);
-    $('days').textContent = diff ? Math.abs(diff) : 'D-Day';
+    if (diff === displayedDiff) return;
+    displayedDiff = diff;
+    observer?.disconnect();
+    cancelAnimationFrame(frame);
+    const days = $('days');
+    days.classList.toggle('today', diff === 0);
     const label = Math.abs(diff) === 1 ? 'Day' : 'Days';
     $('count-label').textContent = !diff ? 'Our Wedding Day' : label + (diff > 0 ? ' to go' : ' together');
+    days.parentElement.setAttribute('aria-label', diff === 0 ? '결혼식 당일' :
+      diff > 0 ? '결혼식까지 ' + diff + '일 남았습니다' : '함께한 지 ' + Math.abs(diff) + '일');
+    days.textContent = diff ? Math.abs(diff) : 'D-Day';
+    if (started || diff <= 0 || preview || reducedMotion.matches || !('IntersectionObserver' in window)) return;
+
+    days.textContent = '0';
+    observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .25)) return;
+      observer.disconnect();
+      started = true;
+      let current = 0, next = 0;
+      function step(now) {
+        if (reducedMotion.matches || document.hidden) {
+          days.textContent = diff;
+          return;
+        }
+        // Advance one integer per paint at most and ease into the last few days.
+        if (now >= next) {
+          days.textContent = ++current;
+          const remaining = diff - current;
+          next = now + Math.max(14, 420 / diff, 92 / (1 + remaining));
+        }
+        if (current < diff) frame = requestAnimationFrame(step);
+      }
+      frame = requestAnimationFrame(step);
+    }, {threshold:.25});
+    observer.observe(days);
   }
   function calendarFile() {
     const utc = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -356,6 +404,7 @@
   }
   initGallery();
   render(window.WEDDING);
+  openEnvelope();
   setInterval(countDays, 60000);
   document.addEventListener('visibilitychange', countDays);
   if (preview) {

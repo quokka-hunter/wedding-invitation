@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fbedeb">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
   <title>우리 결혼합니다</title>
@@ -20,10 +20,14 @@
   <!-- invitation-card:end -->
   <link rel="icon" href="assets/bloom.svg" type="image/svg+xml">
   <link rel="preload" href="assets/cormorant.woff?v=2" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/page.css?v=10">
+  <link rel="preload" href="assets/rose/envelope.webp" as="image">
+  <link rel="preload" href="assets/rose/clover.webp" as="image">
+  <link rel="preload" href="assets/rose/alex-brush.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="assets/page.js?v=10" as="script">
+  <link rel="stylesheet" href="assets/page.css?v=11">
   <script defer src="assets/accounts.js?v=7"></script>
   <script defer src="assets/card.js?v=7"></script>
-  <script defer src="assets/start.js?v=9" data-view="guest"></script>
+  <script defer src="assets/start.js?v=10" data-view="guest"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -39,10 +43,18 @@
   <noscript>청첩장을 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
   <main id="card">
     <header class="cover">
-      <h1 class="names"><span id="groom-en"></span><i>&amp;</i><span id="bride-en"></span></h1>
-      <div class="portrait"><img id="cover" fetchpriority="high" alt=""></div>
-      <time id="cover-date"></time>
-      <a class="down" aria-label="초대 글로 이동" href="#letter"><svg><use href="#next"/></svg></a>
+      <div class="envelope">
+        <div class="flap" aria-hidden="true"></div>
+        <div class="sleeve">
+          <div class="insert">
+            <h1 class="names"><span id="groom-en"></span><i>&amp;</i><span id="bride-en"></span></h1>
+            <div class="portrait"><img id="cover" fetchpriority="high" alt=""></div>
+          </div>
+        </div>
+        <div class="pocket" aria-hidden="true"></div>
+        <time id="cover-date"></time>
+        <a class="down" aria-label="초대 글로 이동" href="#letter"><svg><use href="#next"/></svg></a>
+      </div>
     </header>
     <section class="letter appear" id="letter">
       <h2 id="greeting"></h2>
@@ -56,9 +68,9 @@
         <tbody id="month"></tbody>
       </table>
       <button type="button" class="save-date" id="save-date" aria-label="캘린더에 예식일을 종일 일정으로 추가"><svg><use href="#calendar"/></svg>캘린더에 추가</button>
-      <div class="countdown appear" role="group" aria-label="예식일까지 남은 날">
-        <strong id="days"></strong>
-        <span class="eyebrow" lang="en" id="count-label"></span>
+      <div class="countdown" role="group" aria-label="예식일까지 남은 날">
+        <strong id="days" aria-hidden="true"></strong>
+        <span class="eyebrow" lang="en" aria-hidden="true" id="count-label"></span>
       </div>
     </section>
     <section id="gallery" class="gallery" aria-label="웨딩 사진">
@@ -104,7 +116,7 @@
     </section>
     <footer class="closing">
       <img id="ending" loading="lazy" alt="">
-      <h2>감사합니다</h2>
+      <h2 lang="en">Thank You</h2>
       <p id="thanks"></p>
     </footer>
   </main>

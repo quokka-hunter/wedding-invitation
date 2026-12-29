@@ -147,10 +147,10 @@ window.WEDDING = {
   "cover": "photo-bed82f32d5196f82217e73fcdf5b1a55bef33210.jpg",
   "ending": "photo-3dda215afe7c25789f6b3d8ab62a1616447073cd.jpg",
   "coverCrop": {
-    "fit": "contain",
-    "x": 44.5,
-    "y": 48.5,
-    "zoom": 2.5
+    "fit": "cover",
+    "x": 48,
+    "y": 73.6,
+    "zoom": 1.21
   },
   "share": {
     "photo": "photo-86c88d4c6b2957e4a6de6fb3ec10625b6306ebad.jpg",
