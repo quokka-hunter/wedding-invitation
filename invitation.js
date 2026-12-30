@@ -140,10 +140,10 @@ window.WEDDING = {
     "crop": {
       "fit": "contain",
       "x": 100,
-      "y": 44.8,
+      "y": 40,
       "zoom": 1.34
     },
-    "image": "share-8420c5ad8b9133d2f7dda591c15515e67027b93e.jpg",
-    "version": "my8mor2q"
+    "image": "share-674ffc88e5d04a6f8731f69873fd06074e582f33.jpg",
+    "version": "my9k1ife"
   }
 };
