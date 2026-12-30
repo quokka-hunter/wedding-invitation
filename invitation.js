@@ -59,10 +59,6 @@ window.WEDDING = {
   "closing": "부부로서 첫발을 내딛는 저희를\n따뜻하게 축복해 주시면 감사하겠습니다.",
   "photos": [
     {
-      "file": "photo-a32e65a8317ed98a710cdd7dc7cc670c9314a80e.jpg",
-      "alt": ""
-    },
-    {
       "file": "photo-0c7ed93759dbc53fcceb98071a04fb7b01eb1d0e.jpg",
       "alt": ""
     },
@@ -115,6 +111,10 @@ window.WEDDING = {
     {
       "file": "photo-7d9c152a4b670b5329b77925622a0522b1929427.jpg",
       "thumbPosition": "50% 45%",
+      "alt": ""
+    },
+    {
+      "file": "photo-a32e65a8317ed98a710cdd7dc7cc670c9314a80e.jpg",
       "alt": ""
     }
   ],
