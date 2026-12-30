@@ -76,10 +76,8 @@ window.WEDDING = {
       "alt": ""
     },
     {
-      "file": "photo-d6b7953c1aa3000aac6df40516be111745d90dd2.jpg",
-      "thumbPosition": "44% 50%",
-      "alt": "",
-      "position": "center"
+      "file": "photo-7919b0dd3bd1aaa43bc98832593fd6d48852cd51.jpg",
+      "alt": ""
     },
     {
       "file": "photo-902f57c333bd0876cba776252c62a960e34959aa.jpg",
