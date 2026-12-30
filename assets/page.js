@@ -193,6 +193,35 @@
   const grid = $('photo-grid'), more = $('more-photos');
   let expanded = false;
 
+  // Give an in-app browser one Back step for the entire viewing session.
+  // The editor iframe must never create entries in its parent's history.
+  const galleryHistory = !preview && window.history?.pushState && window.history;
+  const inViewerEntry = () => Number.isInteger(galleryHistory?.state?.weddingPhoto);
+
+  function openPhoto(index) {
+    if (galleryHistory && !inViewerEntry()) {
+      try {
+        galleryHistory.pushState({weddingPhoto:index}, '', '#photo-view');
+      } catch { /* Restricted webviews can still use the close button. */ }
+    }
+    slideTo(index);
+    viewer.showModal();
+  }
+
+  function syncViewer() {
+    if (!inViewerEntry() || !photos.length) {
+      if (viewer.open) viewer.close();
+      return;
+    }
+    // Forward or reload can restore the viewer without another thumbnail click.
+    const index = Math.min(galleryHistory.state.weddingPhoto, photos.length - 1);
+    if (index >= firstBatch && !expanded) {
+      expanded = true;
+      renderGallery();
+    }
+    if (!viewer.open) openPhoto(index);
+  }
+
   function renderGallery() {
     if (photos.length <= firstBatch) expanded = false;
     const count = expanded ? photos.length : Math.min(firstBatch, photos.length);
@@ -202,10 +231,7 @@
     for (let i = 0; i < count; i++) {
       let thumb = grid.children[i];
       if (!thumb) {
-        thumb = button('', () => {
-          slideTo(i);
-          viewer.showModal();
-        }, 'picture');
+        thumb = button('', () => openPhoto(i), 'picture');
         thumb.setAttribute('aria-haspopup', 'dialog');
         const img = el('img');
         img.loading = 'lazy';
@@ -228,6 +254,11 @@
     picture(image, photos[current]);
     $('prev-photo').hidden = $('next-photo').hidden = photos.length === 1;
     $('photo-count').textContent = (current + 1) + ' / ' + photos.length;
+    if (inViewerEntry() && galleryHistory.state.weddingPhoto !== current) {
+      try {
+        galleryHistory.replaceState({weddingPhoto:current}, '');
+      } catch { /* A history rate limit must not interrupt swiping. */ }
+    }
     if (image.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       image.animate([{opacity:.55},{opacity:1}], {duration:250});
     }
@@ -414,6 +445,15 @@
   }
   initGallery();
   render(window.WEDDING);
+  if (galleryHistory) {
+    window.addEventListener('popstate', syncViewer);
+    viewer.addEventListener('close', () => {
+      // X, Escape and native Android dialog dismissal also remove our entry.
+      // A popstate-driven close has already left it, so never go back twice.
+      if (!viewer.open && inViewerEntry()) galleryHistory.back();
+    });
+    syncViewer();
+  }
   openEnvelope();
   if (!preview) window.watchInvitation?.(render);
   setInterval(countDays, 60000);
