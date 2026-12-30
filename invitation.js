@@ -99,6 +99,10 @@ window.WEDDING = {
       "alt": ""
     },
     {
+      "file": "photo-23e41ed0f02fa3b7499a75efc80176cafbb139a2.jpg",
+      "alt": ""
+    },
+    {
       "file": "photo-520913ffe5f1be8bb26bbbb7529a6d6fe6d5b234.jpg",
       "alt": ""
     },
