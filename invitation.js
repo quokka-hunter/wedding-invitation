@@ -87,7 +87,7 @@ window.WEDDING = {
       "alt": ""
     },
     {
-      "file": "photo-698f4e0e895872ba214ebd09745a275dbe7a43dc.jpg",
+      "file": "photo-a0fed7a6c0c47765c4ca7ca30992748bcbed4a0b.jpg",
       "alt": ""
     },
     {
@@ -115,14 +115,6 @@ window.WEDDING = {
     },
     {
       "file": "photo-a32e65a8317ed98a710cdd7dc7cc670c9314a80e.jpg",
-      "alt": ""
-    },
-    {
-      "file": "photo-a0fed7a6c0c47765c4ca7ca30992748bcbed4a0b.jpg",
-      "alt": ""
-    },
-    {
-      "file": "photo-a0fed7a6c0c47765c4ca7ca30992748bcbed4a0b-2.jpg",
       "alt": ""
     }
   ],
