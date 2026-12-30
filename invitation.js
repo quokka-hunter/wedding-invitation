@@ -116,6 +116,10 @@ window.WEDDING = {
     {
       "file": "photo-a32e65a8317ed98a710cdd7dc7cc670c9314a80e.jpg",
       "alt": ""
+    },
+    {
+      "file": "photo-a0fed7a6c0c47765c4ca7ca30992748bcbed4a0b.jpg",
+      "alt": ""
     }
   ],
   "cover": "cover-source-bed82f32d5196f82217e73fcdf5b1a55bef33210.jpg",
