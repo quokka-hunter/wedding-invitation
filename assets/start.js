@@ -5,7 +5,7 @@
   const local = location.protocol === 'file:';
   const preview = window !== window.parent && new URLSearchParams(location.search).has('preview');
   const settings = () => 'invitation.js' + (local ? '' : '?v=' + Date.now());
-  const files = editor ? ['assets/publish.js?v=8', 'assets/editor.js?v=8']
+  const files = editor ? ['assets/publish.js?v=8', 'assets/editor.js?v=9']
     : ['assets/kakao-share.js?v=6', 'assets/page.js?v=15'];
   function start(scripts) {
     for (const src of scripts) {

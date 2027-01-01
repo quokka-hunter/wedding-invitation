@@ -8,14 +8,14 @@
   <meta name="referrer" content="no-referrer">
   <title>청첩장 편집</title>
   <link rel="icon" href="assets/bloom.svg">
-  <link rel="stylesheet" href="assets/editor.css?v=8">
+  <link rel="stylesheet" href="assets/editor.css?v=9">
   <script defer src="assets/accounts.js?v=7"></script>
   <script defer src="assets/zip.js"></script>
   <script defer src="assets/publish-ui.js?v=6"></script>
   <script defer src="assets/card.js?v=7"></script>
   <script defer src="assets/card-output.js?v=6"></script>
   <script defer src="assets/framing.js?v=8"></script>
-  <script defer src="assets/start.js?v=15" data-view="editor"></script>
+  <script defer src="assets/start.js?v=16" data-view="editor"></script>
 </head>
 <body>
 <header>
@@ -110,13 +110,15 @@
       <details data-jump="gallery">
         <summary>갤러리 사진 <small id="photo-count"></small></summary>
         <div class="fields">
-          <p>여러 장을 한 번에 선택할 수 있습니다. 처음 9장은 정사각형으로 보이고, 더 보기를 누르면 나머지 사진도 펼쳐집니다. 사진을 누르면 원래 비율로 크게 볼 수 있습니다. 갤러리 사진을 바꾸거나 지워도 표지, 공유 사진, 마지막 사진은 유지됩니다.</p>
+          <p>사진을 <strong>길게 눌러 원하는 자리로 옮기세요.</strong> PC에서는 마우스로 바로 드래그할 수 있어요. 사진을 누르면 순서 지정, 교체, 삭제, 설명 수정이 가능합니다.</p>
           <input id="choose" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
-          <button type="button" id="add-photo">사진 추가 또는 여기에 놓기</button>
+          <button type="button" id="add-photo">＋ 사진 추가 또는 여기에 놓기</button>
           <small id="sample-warning" hidden>사진을 추가하면 예시 사진 4장은 모두 빠집니다. 한 장씩 바꾸려면 각 사진의 교체 버튼을 누르세요.</small>
           <small>JPG · PNG · WebP, 최대 30장. 긴 변을 1,800px 이내로 줄이고 위치 정보 없이 저장합니다.</small>
           <p id="photo-status" role="status"></p>
-          <div id="photos"></div>
+          <small>처음 9장은 바로 보이고, 나머지는 ‘더 보기’를 누르면 보여요. 표지·공유·마지막 사진은 따로 유지됩니다.</small>
+          <div id="photos" role="group" aria-label="갤러리 사진 순서"></div>
+          <span id="order-note" role="status"></span>
         </div>
       </details>
       <details data-jump="letter">
@@ -209,6 +211,24 @@
     </label>
   </div>
 </template>
+<dialog id="photo-editor" aria-labelledby="photo-title">
+  <div class="grid">
+    <div class="bar-photo">
+      <h2 id="photo-title">사진 편집</h2>
+      <button id="photo-cancel" type="button">취소</button>
+    </div>
+    <img id="photo-original" alt="선택한 사진" draggable="false">
+    <div class="split">
+      <label>순서<select id="photo-order"></select></label>
+      <label>사진 설명<input id="photo-alt" placeholder="선택 사항"></label>
+    </div>
+    <div class="row">
+      <button id="photo-replace" type="button">교체</button>
+      <button id="photo-delete" type="button">삭제</button>
+      <button id="photo-apply" type="button" class="primary">완료</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="github" aria-labelledby="github-title">
   <form id="credentials">
     <h2 id="github-title">GitHub 연결</h2>

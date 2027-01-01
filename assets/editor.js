@@ -189,45 +189,235 @@
     return !blobs.size && draft.photos.length === samples.length &&
       samples.every(file => draft.photos.some(p => p.file === file));
   }
+  const gallery = $('photos');
+  const photoDialog = $('photo-editor');
+  let editing;
+
+  function movePhoto(from, to) {
+    const photos = draft.photos;
+    if (busy || !photos[from] || !photos[to] || from === to) return;
+    photos.splice(to, 0, photos.splice(from, 1)[0]);
+    renderPhotos();
+    changed('gallery', to);
+    gallery.querySelectorAll('.photo')[to].focus({preventScroll:true});
+    $('order-note').textContent = (from + 1) + '번 사진을 ' + (to + 1) + '번째로 옮겼습니다.';
+  }
+
+  function editPhoto(photo) {
+    const index = draft.photos.indexOf(photo);
+    if (busy || index < 0) return;
+    editing = photo;
+    $('photo-title').textContent = (index + 1) + '번 사진 편집';
+    $('photo-original').src = pathFor(photo);
+    $('photo-alt').value = photo.alt || '';
+    const order = $('photo-order');
+    order.replaceChildren();
+    draft.photos.forEach((_, i) => order.add(new Option((i + 1) + '번째', i)));
+    order.value = String(index);
+    update('gallery', index);
+    photoDialog.showModal();
+  }
+
+  $('photo-cancel').onclick = () => photoDialog.close();
+  $('photo-replace').onclick = () => {
+    photoDialog.close();
+    selectPhotos(editing);
+  };
+  $('photo-delete').onclick = () => {
+    photoDialog.close();
+    remove(editing);
+    renderPhotos();
+    changed('gallery');
+  };
+  $('photo-apply').onclick = () => {
+    const from = draft.photos.indexOf(editing), to = Number($('photo-order').value);
+    const description = $('photo-alt').value.trim();
+    photoDialog.close();
+    const edited = description !== (editing.alt || '');
+    if (edited) editing.alt = description;
+    if (from !== to) movePhoto(from, to);
+    else if (edited) {
+      renderPhotos();
+      changed('gallery', from);
+      gallery.querySelectorAll('.photo')[from].focus({preventScroll:true});
+    }
+  };
+
   function renderPhotos() {
     $('sample-warning').hidden = !hasSamples();
     const photos = draft.photos;
-    $('photos').replaceChildren();
+    gallery.replaceChildren();
     $('photo-count').textContent = '· ' + photos.length + '장';
     photos.forEach((photo,i) => {
-      const card = node('div','','photo');
+      if (i === 9) gallery.append(node('div','더 보기 이후','photo-divider'));
+      const card = action('', () => editPhoto(photo), 'photo');
+      card.dataset.index = i;
+      card.setAttribute('aria-label', (i + 1) + '번 사진 편집' + (photo.alt ? ', ' + photo.alt : ''));
+      card.setAttribute('aria-haspopup', 'dialog');
       const thumb = node('img');
       thumb.src = pathFor(photo);
-      thumb.alt = photo.alt;
-      const tools = node('div','','photo-info');
-      const row = node('div','','row');
-      const move = (by, label) => {
-        const btn = action(label, () => {
-          photos.splice(i, 1);
-          photos.splice(i + by, 0, photo);
-          renderPhotos();
-          changed('gallery');
-        });
-        btn.setAttribute('aria-label', (i+1) + '번 사진 ' + (by === 1 ? '뒤로' : '앞으로'));
-        btn.disabled = !photos[i+by];
-        return btn;
-      };
-      row.append(node('small', (i+1) + '번'),
-        move(-1,'↑'), move(1,'↓'));
-      const ops = node('div','','row');
-      ops.append(action('교체', () => selectPhotos(photo)),
-        action('삭제', () => { remove(photo); renderPhotos(); changed('gallery'); }, 'remove'));
-      const desc = field('사진 설명',photo,'alt');
-      desc.querySelector('input').placeholder = '선택 사항';
-      tools.append(row, ops, desc);
-      card.dataset.index = i;
-      const inspect = action('', () => update('gallery', i), 'thumbnail');
-      inspect.append(thumb);
-      inspect.setAttribute('aria-label', (i+1) + '번 사진 미리보기');
-      card.append(inspect,tools);
-      $('photos').append(card);
+      thumb.alt = '';
+      thumb.draggable = false;
+      thumb.style.objectPosition = photo.thumbPosition || '50% 25%';
+      card.append(thumb, node('span', String(i + 1), 'photo-number'));
+      gallery.append(card);
     });
   }
+
+  // Use the same drop positions for mouse, pen and touch. Delay touch drags
+  // so an ordinary swipe can still scroll through a long gallery.
+  function enablePhotoSorting() {
+    let drag, frame, hold, suppressClick = false;
+    const distance = (x,y) => Math.hypot(x - drag.x, y - drag.y);
+    function prepare(target, x, y, pointer) {
+      const card = target.closest('.photo');
+      if (!card || busy || draft.photos.length < 2) return;
+      const from = Number(card.dataset.index);
+      drag = {card, from, to:from, x, y, pointer, active:false};
+    }
+    function lift() {
+      if (!drag || busy) return;
+      const d = drag;
+      d.active = true;
+      d.width = gallery.clientWidth;
+      const grid = gallery.getBoundingClientRect();
+      d.items = Array.from(gallery.querySelectorAll('.photo'));
+      // Cache slots before shifting any neighbours, including the row break after photo 9.
+      d.slots = d.items.map(item => {
+        const r = item.getBoundingClientRect();
+        return {x:r.left - grid.left, y:r.top - grid.top, size:r.width};
+      });
+      d.startTop = grid.top;
+      d.startLeft = grid.left;
+      d.header = document.querySelector('header').getBoundingClientRect().bottom;
+      d.marker = node('div','','drop-slot');
+      d.marker.setAttribute('aria-hidden','true');
+      d.marker.style.width = d.slots[d.from].size + 'px';
+      gallery.append(d.marker);
+      gallery.classList.add('sorting');
+      d.card.classList.add('lifted');
+      place(d.x,d.y);
+    }
+    function place(x,y) {
+      const d = drag, grid = gallery.getBoundingClientRect();
+      d.px = x;
+      d.py = y;
+      const tx = x - grid.left, ty = y - grid.top;
+      const shift = (el,dx,dy) => { el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; };
+      shift(d.card, tx - d.x + d.startLeft, ty - d.y + d.startTop);
+      let target = -1, nearest = Infinity;
+      if (tx >= -8 && tx <= grid.width + 8 && ty >= -8 && ty <= grid.height + 8) {
+        d.slots.forEach((slot, i) => {
+          const dist = Math.hypot(tx - slot.x - slot.size/2, ty - slot.y - slot.size/2);
+          if (dist < nearest) { nearest = dist; target = i; }
+        });
+      }
+      if (target === d.target) return;
+      d.target = target;
+      d.to = target < 0 ? d.from : target;
+      const dest = d.slots[d.to];
+      shift(d.marker, dest.x, dest.y);
+      d.card.lastElementChild.textContent = d.to + 1;
+      d.items.forEach((item,i) => {
+        if (i === d.from) return;
+        const j = i > d.from && i <= d.to ? i - 1 : i < d.from && i >= d.to ? i + 1 : i;
+        shift(item, d.slots[j].x - d.slots[i].x, d.slots[j].y - d.slots[i].y);
+        item.lastElementChild.textContent = j + 1;
+      });
+    }
+    function scroll() {
+      const d = drag;
+      const dy = Math.max(-16, Math.min(16, Math.min(0,d.py - d.header - 55)/4 +
+        Math.max(0,d.py - window.innerHeight + 60)/4));
+      if (Math.abs(dy) < 1) return;
+      const rect = gallery.getBoundingClientRect();
+      if ((dy < 0 && rect.top >= d.header) || (dy > 0 && rect.bottom <= window.innerHeight)) return;
+      const top = window.scrollY;
+      window.scrollBy(0,dy);
+      if (top === window.scrollY) return;
+      place(d.px,d.py);
+      frame = requestAnimationFrame(scroll);
+    }
+    function follow(x,y) {
+      place(x,y);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(scroll);
+    }
+    function finish(drop) {
+      const d = drag;
+      if (!d) return;
+      drag = null;
+      clearTimeout(hold);
+      if (!d.active) return;
+      cancelAnimationFrame(frame);
+      d.marker.remove();
+      gallery.classList.remove('sorting');
+      d.card.classList.remove('lifted');
+      d.items.forEach((item,i) => {
+        item.style.transform = '';
+        item.lastElementChild.textContent = i + 1;
+      });
+      suppressClick = true;
+      if (drop) movePhoto(d.from,d.to);
+    }
+    const cancel = () => finish(false);
+    gallery.addEventListener('click', e => {
+      if (suppressClick && e.detail) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },true);
+    gallery.addEventListener('contextmenu', e => {
+      if (e.target.closest('.photo')) e.preventDefault();
+    });
+    gallery.addEventListener('pointerdown', e => {
+      suppressClick = false;
+      if (e.pointerType === 'touch' || e.button !== 0 || drag) return;
+      prepare(e.target,e.clientX,e.clientY,e.pointerId);
+      if (drag) drag.card.setPointerCapture(e.pointerId);
+    });
+    gallery.addEventListener('pointermove', e => {
+      if (!drag || drag.pointer !== e.pointerId) return;
+      if (!drag.active && distance(e.clientX,e.clientY) >= 5) lift();
+      if (drag.active) follow(e.clientX,e.clientY);
+    });
+    gallery.addEventListener('pointerup', e => {
+      if (drag && drag.pointer === e.pointerId) finish(true);
+    });
+    for (const event of ['pointercancel','lostpointercapture']) {
+      gallery.addEventListener(event, e => { if (drag?.pointer === e.pointerId) cancel(); });
+    }
+    gallery.addEventListener('touchstart', e => {
+      suppressClick = false;
+      if (e.touches.length !== 1 || drag) return cancel();
+      const t = e.touches[0];
+      prepare(e.target,t.clientX,t.clientY,null);
+      if (drag) hold = setTimeout(lift,300);
+    },{passive:true});
+    gallery.addEventListener('touchmove', e => {
+      if (!drag || drag.pointer !== null) return;
+      if (e.touches.length !== 1 || !e.cancelable) return cancel();
+      const t = e.touches[0];
+      if (!drag.active) {
+        if (distance(t.clientX,t.clientY) > 7) cancel();
+        return;
+      }
+      e.preventDefault();
+      follow(t.clientX,t.clientY);
+    },{passive:false});
+    gallery.addEventListener('touchend', e => {
+      if (drag?.pointer !== null) return;
+      if (drag.active && e.cancelable) e.preventDefault();
+      finish(true);
+    },{passive:false});
+    gallery.addEventListener('touchcancel', cancel);
+    window.addEventListener('blur', cancel);
+    window.addEventListener('resize', () => {
+      if (drag?.active && drag.width !== gallery.clientWidth) cancel();
+    });
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') cancel(); });
+  }
+  enablePhotoSorting();
 
   async function photoJpeg(source) {
     // Re-encode pixels in the browser, omitting EXIF data and keeping the original file untouched.
