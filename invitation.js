@@ -63,6 +63,10 @@ window.WEDDING = {
       "alt": ""
     },
     {
+      "file": "photo-6b51d53d436f400d68836b0e4f747bbc89939dc0.jpg",
+      "alt": ""
+    },
+    {
       "file": "photo-f0268ed1fee8998a8aadfd8ed90e0f0278e358af.jpg",
       "alt": ""
     },
@@ -117,10 +121,6 @@ window.WEDDING = {
     {
       "file": "photo-7d9c152a4b670b5329b77925622a0522b1929427.jpg",
       "thumbPosition": "50% 45%",
-      "alt": ""
-    },
-    {
-      "file": "photo-6b51d53d436f400d68836b0e4f747bbc89939dc0.jpg",
       "alt": ""
     }
   ],
