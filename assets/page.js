@@ -274,6 +274,17 @@
     $('next-photo').onclick = () => slideTo(current + 1);
     const image = $('large');
     let start;
+    // Keep normal page zoom and image menus outside the photo viewer.
+    function cancelGesture(event) {
+      start = null;
+      if (event.cancelable) event.preventDefault();
+    }
+    image.addEventListener('contextmenu', cancelGesture);
+    // Fallback for webviews that handle pinch gestures separately from touch-action.
+    viewer.addEventListener('gesturestart', cancelGesture, {passive:false});
+    viewer.addEventListener('touchstart', event => {
+      if (event.touches.length > 1) cancelGesture(event);
+    }, {passive:false});
     image.addEventListener('pointerdown', e => {
       if (!e.isPrimary) { start = null; return; }
       start = {x:e.clientX, y:e.clientY};
