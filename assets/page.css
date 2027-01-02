@@ -92,12 +92,13 @@ td.wedding span{
 #directions:not(:empty){margin-top:20px}
 .routes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .routes:has(> :not([hidden])){margin-top:22px}
-.contact,.gift,.sharing{padding:38px 5.5%}
+.contact{padding:46px 5.5%}
+.sharing{padding:38px 5.5%}
 .contact h2{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
 .contact h2 .section-icon{width:1.1em;height:1.1em;margin:0}
 .contact h2>span{position:relative;top:-.075em}
-.gift{padding-top:0;padding-bottom:56px}
-.gift::before{width:124px;margin-bottom:26px}
+.gift{padding:0 5.5% 64px}
+.gift::before{width:124px;margin-bottom:34px}
 .contact[hidden]+.gift{padding-top:38px}
 .contact[hidden]+.gift::before{display:none}
 .sides,.share-options{display:flex;align-items:start;justify-content:center;margin-top:27px;gap:6%}
