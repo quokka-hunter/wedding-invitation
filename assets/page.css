@@ -4,10 +4,10 @@
 @font-face{font-family:NotoWedding;src:url(korean.woff) format("woff");font-display:swap;unicode-range:U+AC00-D7A3}
 @font-face{font-family:AlexBrush;src:url(rose/alex-brush.woff) format("woff");font-display:swap}
 :root {
-  --paper:#fffdfc;--trim:#d9a3a3;--script:AlexBrush,"Snell Roundhand",cursive;
-  --ink:#543a3d; --body-ink:var(--ink); --rose:#94485a; --accent:#ac5967; --petal:#fbedeb;
-  --line:#eddede; --roman:Cormorant, Georgia, serif; --card:480px;
-  color:var(--ink); background:#f6f4f2; font-family:NotoWedding,NotoAdditional,"Noto Serif KR","Noto Serif CJK KR","AppleMyungjo","Batang",serif;
+  --paper:#ffffff;--trim:#ababab;--script:AlexBrush,"Snell Roundhand",cursive;
+  --ink:#404040; --body-ink:var(--ink); --heading:#292929; --accent:#555555; --tint:#f8f8f8;
+  --line:#dedede; --roman:Cormorant, Georgia, serif; --card:480px;
+  color:var(--ink); background:#f3f3f3; font-family:NotoWedding,NotoAdditional,"Noto Serif KR","Noto Serif CJK KR","AppleMyungjo","Batang",serif;
   -webkit-text-size-adjust:100%; scroll-behavior:smooth;
 }
 *{box-sizing:border-box}
@@ -16,22 +16,22 @@ body{font-size:16px;text-align:center;word-break:keep-all;overflow-wrap:anywhere
 button,a{color:inherit;text-decoration:none;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{background:none;padding:0;cursor:pointer;border:0}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+:focus-visible{outline:2px solid var(--heading);outline-offset:3px}
 img{display:block;max-width:100%}
 svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px;pointer-events:none;vertical-align:middle}
 .symbols{position:absolute;width:0;height:0;overflow:hidden}
 #card{max-width:var(--card);margin:auto;background:var(--paper)}
 section{padding:60px 24px}
-h2{font-size:20px;letter-spacing:.05em;font-weight:400;color:var(--rose)}
+h2{font-size:20px;letter-spacing:.05em;font-weight:400;color:var(--heading)}
 p{white-space:pre-line}
-.tint{background:var(--petal)}
+.tint{background:var(--tint)}
 /* Static cover. Keep the portrait square in both the editor and the invitation. */
 .cover,.letter{background:#fff}
 .cover{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   min-height:min(100vh,960px);min-height:min(100svh,960px);
   gap:72px;gap:min(9.8svh,21vw,100px);padding:40px 0;
-  color:#382c2a;font-family:var(--roman);
+  color:#2b2b2b;font-family:var(--roman);
 }
 .names{font-size:clamp(18px,5.35vw,25.7px);font-weight:400;letter-spacing:.14em;text-indent:.14em;line-height:1.24}
 .names>*{display:block}
@@ -51,7 +51,7 @@ p{white-space:pre-line}
 .family-row{display:contents}
 .family-row span,.family strong{letter-spacing:.14em;text-align:left}
 .family small{font-size:inherit}
-.family strong{font-weight:400;color:var(--rose);text-align:right;margin-left:.18em;margin-right:-.14em}
+.family strong{font-weight:400;color:var(--heading);text-align:right;margin-left:.18em;margin-right:-.14em}
 .couple-only{grid-column:1/-1}
 .couple-only strong{margin-left:.6em}
 
@@ -68,9 +68,9 @@ td.wedding span{
   background:var(--accent);color:white;padding-bottom:2px;
   clip-path:polygon(50% 97%,9% 57%,3% 47%,1% 39%,1% 29%,4% 20%,10% 13%,18% 8%,27% 6%,36% 7%,44% 11%,50% 18%,56% 11%,64% 7%,73% 6%,82% 8%,90% 13%,96% 20%,99% 29%,99% 39%,97% 47%,91% 57%);
 }
-.save-date{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--rose);min-height:44px;margin-top:14px}
+.save-date{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--heading);min-height:44px;margin-top:14px}
 .save-date svg{width:17px;height:17px}
-.countdown{margin-top:24px;color:var(--rose)}
+.countdown{margin-top:24px;color:var(--heading)}
 #days{display:grid;grid-template-columns:16% minmax(2.2ch,max-content) 16%;align-items:center;justify-content:center;gap:18px;font:400 clamp(58px,19vw,84px)/1.22 Bodoni,serif;letter-spacing:-.04em}
 #days::before,#days::after{content:"";height:1px;background:var(--trim)}
 #days.today{font-size:44px;letter-spacing:0}
@@ -78,16 +78,16 @@ td.wedding span{
 .gallery{padding:38px 5.5% 25px}
 .gallery p{margin:10px auto 23px;color:var(--body-ink);font-size:clamp(12px,3.38vw,14px);line-height:1.7}
 #photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.picture{display:block;border-radius:7px;position:relative;width:100%;aspect-ratio:1;overflow:hidden;cursor:zoom-in;background:#f6f4f2}
+.picture{display:block;border-radius:7px;position:relative;width:100%;aspect-ratio:1;overflow:hidden;cursor:zoom-in;background:#f3f3f3}
 .picture img{position:absolute;inset:0}
 .picture:focus-visible{outline-offset:-4px}
-#more-photos{display:grid;justify-items:center;gap:10px;margin:16px auto 0;padding:12px 32px;color:var(--rose);font-size:14px}
+#more-photos{display:grid;justify-items:center;gap:10px;margin:16px auto 0;padding:12px 32px;color:var(--heading);font-size:14px}
 #more-photos svg{transform:rotate(90deg);stroke-width:1.1}
 .pager button,.dismiss{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
-.section-icon{width:30px;height:30px;display:block;margin:0 auto 10px;color:var(--rose);stroke-width:1.3}
-.venue{padding:58px 24px 48px;border-bottom:1px solid #f5ecec}
+.section-icon{width:30px;height:30px;display:block;margin:0 auto 10px;color:var(--heading);stroke-width:1.3}
+.venue{padding:58px 24px 48px;border-bottom:1px solid #ececec}
 #hall{display:block;margin:22px 0 6px;font-weight:500;font-size:18px}
-#address,#directions{font-size:14px;line-height:1.95;color:#685754}
+#address,#directions{font-size:14px;line-height:1.95;color:#555555}
 #directions:not(:empty){margin-top:20px}
 .routes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .routes:has(> :not([hidden])){margin-top:22px}
@@ -101,44 +101,44 @@ td.wedding span{
 .contact[hidden]+.gift::before{display:none}
 .sides,.share-options{display:flex;align-items:start;justify-content:center;margin-top:27px;gap:6%}
 .sides>div{width:42%;max-width:164px;display:grid;gap:12px;justify-items:center;font-size:clamp(14px,3.75vw,16px)}
-.action{display:inline-flex;align-items:center;justify-content:center;min-height:45px;min-width:110px;padding:8px 18px;font-size:14px;color:#804147;background:#fcf5f5;border:1px solid var(--line);border-radius:5px}
-.sides .action{width:100%;max-width:152px;padding-inline:5px;background:#f3d8d8;border:0;border-radius:99px;color:var(--rose)}
+.action{display:inline-flex;align-items:center;justify-content:center;min-height:45px;min-width:110px;padding:8px 18px;font-size:14px;color:#303030;background:#f7f7f7;border:1px solid var(--line);border-radius:5px}
+.sides .action{width:100%;max-width:152px;padding-inline:5px;background:#e6e6e6;border:0;border-radius:99px;color:var(--heading)}
 .share-options{gap:7%;margin-top:30px}
 .share-options button{font-size:14px;min-width:72px;display:grid;justify-items:center;gap:11px}
-.share-options span{display:grid;place-items:center;width:52px;height:52px;background:var(--petal);border-radius:50%}
+.share-options span{display:grid;place-items:center;width:52px;height:52px;background:var(--tint);border-radius:50%}
 #share-kakao span{background:#fee500}
 #share-kakao svg{width:36px;height:36px;fill:#321e1e;stroke:none}
 #share-kakao text{fill:#fee500;font:bold 9px Arial,sans-serif;letter-spacing:-.35px}
 #share-kakao:hover span{background:#f6da00}
 .closing{position:relative;overflow:hidden;z-index:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;color:white;min-height:490px;aspect-ratio:2/3;width:100%;padding:9% 16px max(13%,env(safe-area-inset-bottom));background:white}
-.closing:has(#ending[hidden]){background:#867269}
+.closing:has(#ending[hidden]){background:#747474}
 .closing img,.closing::before{position:absolute;inset:0;z-index:-2}
-.closing::before{content:"";z-index:-1;background:linear-gradient(#36191a80,#4d30300a 32%,#30142408 59%,#36191ad9)}
-.closing::after{content:"";position:absolute;inset:2.5% 3.75%;border:1px solid #f9e7da;border-radius:7px;pointer-events:none}
+.closing::before{content:"";z-index:-1;background:linear-gradient(#1e1e1e80,#3333330a 32%,#1b1b1b08 59%,#1b1b1bd9)}
+.closing::after{content:"";position:absolute;inset:2.5% 3.75%;border:1px solid #f3f3f3;border-radius:7px;pointer-events:none}
 .closing h2{font:400 clamp(35px,10.75vw,52px)/1.4 var(--script);letter-spacing:normal;color:white}
-.closing p::before{width:70px;--trim:#ffefe4;margin-bottom:17px}
-.closing p{font-size:clamp(13px,3.55vw,16px);line-height:2;text-shadow:0 1px 5px #170c0b99}
+.closing p::before{width:70px;--trim:#f7f7f7;margin-bottom:17px}
+.closing p{font-size:clamp(13px,3.55vw,16px);line-height:2;text-shadow:0 1px 5px #10101099}
 /* Dialogs share the same controls on phones and desktop. */
 html:has(dialog[open]){overflow:hidden}
 dialog{color:inherit;max-height:88vh;max-height:88dvh;border:0;padding:0}
-dialog::backdrop{background:rgba(32,21,21,.54)}
+dialog::backdrop{background:rgba(25,25,25,.54)}
 #sheet{width:min(90%,390px);border-radius:14px;padding:42px 24px 30px}
 .dismiss{position:absolute;right:6px;top:6px;z-index:1}
 .dismiss svg{width:20px;height:20px}
 #sheet-title{font-size:19px;margin:0 20px 20px}
 #sheet-body p{font-size:14px;margin:10px 0}
-#sheet-body input{width:100%;border:1px solid #ead9d9;border-radius:4px;font-size:16px;padding:10px}
+#sheet-body input{width:100%;border:1px solid #dadada;border-radius:4px;font-size:16px;padding:10px}
 #sheet-body img{margin:auto;width:230px}
 #sheet-body>.action{margin-top:10px}
-#sheet-body .record{display:flex;align-items:center;gap:5px;padding:14px 0;border-top:1px solid #f2e7e7;text-align:left;font-size:15px;line-height:1.85}
+#sheet-body .record{display:flex;align-items:center;gap:5px;padding:14px 0;border-top:1px solid #e8e8e8;text-align:left;font-size:15px;line-height:1.85}
 .record>div{flex:1;min-width:0;font-size:15.5px;font-weight:400}
-.record small{display:block;font:14px/1.7 system-ui,sans-serif;color:#7a6263;overflow-wrap:anywhere}
-.record.account small{margin-top:3px;line-height:1.65;color:#665353;font-variant-numeric:tabular-nums}
+.record small{display:block;font:14px/1.7 system-ui,sans-serif;color:#606060;overflow-wrap:anywhere}
+.record.account small{margin-top:3px;line-height:1.65;color:#606060;font-variant-numeric:tabular-nums}
 .record.account .number{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .record.account .action{flex-shrink:0}
 .record .action{min-width:56px;padding:6px 10px;gap:6px}
 .record svg{width:16px;height:16px}
-#viewer{background:white;color:#645f5d;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#viewer{background:white;color:#555555;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #viewer[open]{touch-action:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
 #viewer::backdrop{background:white}
 #viewer .dismiss{position:static;justify-self:end;margin:3px 10px}
@@ -148,9 +148,9 @@ dialog::backdrop{background:rgba(32,21,21,.54)}
 #next-photo{justify-self:end}
 #prev-photo svg{transform:rotate(180deg)}
 .pager svg,#viewer .dismiss svg{width:25px;height:25px;stroke-width:1.2}
-.notice{position:fixed;display:block;bottom:9%;left:50%;transform:translateX(-50%);background:#493a3a;color:white;max-width:85vw;width:max-content;border-radius:9px;font:14px/1.7 system-ui,sans-serif;padding:11px 20px;z-index:5;pointer-events:none}
+.notice{position:fixed;display:block;bottom:9%;left:50%;transform:translateX(-50%);background:#393939;color:white;max-width:85vw;width:max-content;border-radius:9px;font:14px/1.7 system-ui,sans-serif;padding:11px 20px;z-index:5;pointer-events:none}
 .notice:empty{display:none}
-@media(hover:hover){.action:hover,.pager button:hover,.share-options button:hover span,.record a:hover{background:#f4e0e2}.picture:hover img{filter:brightness(.97)}}
+@media(hover:hover){.action:hover,.pager button:hover,.share-options button:hover span,.record a:hover{background:#dadada}.picture:hover img{filter:brightness(.97)}}
 @media(prefers-reduced-motion:no-preference){
   .arrive{animation:arrive .72s ease-out both}
   @keyframes arrive{from{opacity:.18;transform:translateY(12px)}to{opacity:1;transform:none}}
