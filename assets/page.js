@@ -62,7 +62,7 @@
     eventDay = Date.UTC(year, month - 1, day);
     const weekday = new Date(eventDay).getUTCDay();
     const date = [year, pad(month), pad(day)];
-    $('cover-date').textContent = date.join('. ');
+    $('cover-date').textContent = date.join('.');
     $('wedding-day').textContent = date.join('. ') + '. ' + ['SUN','MON','TUE','WED','THU','FRI','SAT'][weekday];
     $('cover-date').dateTime = $('wedding-day').dateTime = data.date;
     const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
@@ -88,20 +88,6 @@
   }
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const cover = document.querySelector('.cover');
-  function openEnvelope() {
-    const finish = () => {
-      cover.classList.remove('opening');
-      cover.classList.add('opened');
-    };
-    if (preview || reducedMotion.matches || window.scrollY > 0) return finish();
-    // Start as soon as the names and photo URL are set. Never wait for load.
-    cover.classList.add('opening');
-    const insert = cover.querySelector('.insert');
-    insert.addEventListener('animationend', finish, {once:true});
-    insert.addEventListener('animationcancel', finish, {once:true});
-    setTimeout(finish, 1350);
-  }
 
   let displayedDiff, observer, frame, started = false;
   function countDays() {
@@ -465,7 +451,6 @@
     });
     syncViewer();
   }
-  openEnvelope();
   if (!preview) window.watchInvitation?.(render);
   setInterval(countDays, 60000);
   document.addEventListener('visibilitychange', countDays);

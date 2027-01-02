@@ -124,9 +124,9 @@ window.WEDDING = {
   "ending": "ending-source-3dda215afe7c25789f6b3d8ab62a1616447073cd.jpg",
   "coverCrop": {
     "fit": "cover",
-    "x": 37,
-    "y": 69,
-    "zoom": 1.47
+    "x": 44,
+    "y": 46,
+    "zoom": 1.8
   },
   "endingCrop": {
     "fit": "cover",

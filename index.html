@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fbedeb">
+  <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
   <title>우리 결혼합니다</title>
@@ -20,14 +20,12 @@
   <!-- invitation-card:end -->
   <link rel="icon" href="assets/bloom.svg" type="image/svg+xml">
   <link rel="preload" href="assets/cormorant.woff?v=2" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="assets/rose/envelope.webp" as="image">
-  <link rel="preload" href="assets/rose/clover.webp" as="image">
   <link rel="preload" href="assets/rose/alex-brush.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="assets/page.js?v=15" as="script">
-  <link rel="stylesheet" href="assets/page.css?v=19">
+  <link rel="preload" href="assets/page.js?v=16" as="script">
+  <link rel="stylesheet" href="assets/page.css?v=20">
   <script defer src="assets/accounts.js?v=7"></script>
   <script defer src="assets/card.js?v=7"></script>
-  <script defer src="assets/start.js?v=15" data-view="guest"></script>
+  <script defer src="assets/start.js?v=17" data-view="guest"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -43,18 +41,9 @@
   <noscript>청첩장을 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
   <main id="card">
     <header class="cover">
-      <div class="envelope">
-        <div class="flap" aria-hidden="true"></div>
-        <div class="sleeve">
-          <div class="insert">
-            <h1 class="names"><span id="groom-en"></span><i>&amp;</i><span id="bride-en"></span></h1>
-            <div class="portrait"><img id="cover" fetchpriority="high" alt=""></div>
-          </div>
-        </div>
-        <div class="pocket" aria-hidden="true"></div>
-        <time id="cover-date"></time>
-        <a class="down" aria-label="초대 글로 이동" href="#letter"><svg><use href="#next"/></svg></a>
-      </div>
+      <h1 class="names"><span id="groom-en"></span><i>&amp;</i><span id="bride-en"></span></h1>
+      <div class="portrait"><img id="cover" fetchpriority="high" alt=""></div>
+      <time id="cover-date"></time>
     </header>
     <section class="letter appear" id="letter">
       <h2 id="greeting"></h2>

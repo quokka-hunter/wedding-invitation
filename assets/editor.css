@@ -140,8 +140,7 @@ dialog .tools{margin-top:24px}
 .crop-frame{position:relative;overflow:hidden;isolation:isolate;cursor:grab;background:white;user-select:none;-webkit-user-select:none;touch-action:none}
 .crop-frame:active{cursor:grabbing}
 .crop-frame img{width:100%;height:100%;display:block;position:absolute;inset:0;pointer-events:none;-webkit-user-drag:none}
-#cover-frame::after{content:"";position:absolute;inset:0;background:#f7dbd7cc;clip-path:polygon(0 72%,50% 100%,100% 72%,100% 100%,0 100%);pointer-events:none}
-#cover-frame{aspect-ratio:282/380}
+#cover-frame{aspect-ratio:1}
 #ending-frame{aspect-ratio:2/3}
 #cover-frame,#ending-frame{width:min(100%,272px);margin:auto;box-shadow:0 0 0 1px var(--line)}
 #share-frame{aspect-ratio:2;width:100%}
