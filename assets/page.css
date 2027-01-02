@@ -41,7 +41,7 @@ p{white-space:pre-line}
 #cover-date{font:400 clamp(18px,5.55vw,26.6px)/1.3 var(--roman);letter-spacing:.12em;text-indent:.12em;font-variant-numeric:lining-nums}
 .letter{padding:56px 12px 71px;font-size:clamp(13px,3.83vw,16px)}
 .letter h2{font-size:clamp(22px,5.68vw,26px);letter-spacing:.08em;margin-bottom:38px}
-#message{line-height:2.04;letter-spacing:.01em;color:var(--body-ink)}
+#message{line-height:2.04;letter-spacing:.01em;color:#606060}
 .family{display:grid;grid-template-columns:fit-content(58%) auto auto auto;justify-content:center;align-items:center;column-gap:.4em;row-gap:.38em;line-height:1.5}
 .letter::before,.family::before,.gift::before,.closing p::before{
   content:"";display:block;width:106px;height:7px;margin:0 auto 32px;
@@ -66,8 +66,8 @@ td:first-child,th:first-child{color:var(--accent)}
 td.other{color:var(--trim)}
 td span{display:inline-grid;place-items:center;width:34px;height:34px}
 td.wedding span{
-  background:#f6c9d5;color:var(--heading);padding-bottom:2px;
-  clip-path:polygon(50% 97%,9% 57%,3% 47%,1% 39%,1% 29%,4% 20%,10% 13%,18% 8%,27% 6%,36% 7%,44% 11%,50% 18%,56% 11%,64% 7%,73% 6%,82% 8%,90% 13%,96% 20%,99% 29%,99% 39%,97% 47%,91% 57%);
+  color:var(--heading);padding-bottom:2px;
+  background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2034%2034%22%3E%3Cpath%20d%3D%22M17%2032%204.2%2019.5C-5%2010%207-4%2017%206.3%2027-4%2039%2010%2029.8%2019.5Z%22%20fill%3D%22none%22%20stroke%3D%22%23efadc0%22%20stroke-width%3D%221.65%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
 }
 .save-date{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--heading);min-height:44px;margin-top:14px}
 .save-date svg{width:17px;height:17px}
